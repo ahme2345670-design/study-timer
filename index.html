@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-accent="violet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>مؤقت المذاكرة بالكوينز</title>
+<style>
+/* ============================================================
+   متغيرات التصميم: ألوان الوضع الليلي والنهاري
+   ============================================================ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:hidden}
+:root{
+  --bg:#080c18; --bg2:#0e1428; --card:#141c33; --card2:#1b2440;
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --text:#eef2ff; --muted:#9aa7c7; --soft:rgba(255,255,255,.06);
+  --accent:#7c5cff; --accent2:#22d3ee; --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+  --coin:#fbbf24; --gem:#a78bfa;
+  --shadow:0 18px 40px rgba(0,0,0,.45);
+  --r:18px; --r2:14px;
+}
+html[data-theme="light"]{
+  --bg:#f3f5fb; --bg2:#e8ecf7; --card:#ffffff; --card2:#f6f8ff;
+  --line:rgba(16,24,48,.10); --line2:rgba(16,24,48,.18);
+  --text:#131a2c; --muted:#5c6784; --soft:rgba(16,24,48,.045);
+  --shadow:0 14px 32px rgba(28,40,80,.12);
+}
+/* ثيمات الألوان تُفتح بالجواهر */
+html[data-accent="mint"]{--accent:#14b8a6;--accent2:#34d399}
+html[data-accent="sunset"]{--accent:#f97316;--accent2:#f43f5e}
+html[data-accent="ocean"]{--accent:#3b82f6;--accent2:#06b6d4}
+html[data-accent="rose"]{--accent:#ec4899;--accent2:#8b5cf6}
+
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.65;
+  padding-bottom:92px;
+}
+/* طبقة الخلفية المخصصة + طبقة التعتيم */
+#bgLayer{position:fixed;inset:0;z-index:-2;background:var(--bg);background-size:cover;background-position:center;transition:opacity .4s}
+#dimLayer{position:fixed;inset:0;z-index:-1;background:#000;opacity:0;pointer-events:none;transition:opacity .3s}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%),
+  radial-gradient(700px 420px at 10% 110%, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 70%);
+  pointer-events:none}
+
+.wrap{max-width:940px;margin:0 auto;padding:14px 14px 8px;width:100%;min-width:0}
+
+/* ===== الهيدر ===== */
+header.top{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;justify-content:space-between;margin:4px 0 12px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 150px;overflow:hidden}
+.brand>div{min-width:0;overflow:hidden}
+.brand .logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(145deg,var(--accent),var(--accent2));box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 45%,transparent);flex:none}
+.brand h1{font-size:16px;margin:0;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;flex:0 1 auto;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.chip b{font-size:13.5px}
+.chip.coin{border-color:color-mix(in srgb,var(--coin) 45%,transparent);color:var(--coin)}
+.chip.gem{border-color:color-mix(in srgb,var(--gem) 45%,transparent);color:var(--gem)}
+.chip.lvl{color:var(--accent2)}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:17px;cursor:pointer;display:grid;place-items:center;flex:none}
+.iconbtn:active{transform:scale(.94)}
+
+/* ===== التنقل بين التبويبات ===== */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;
+  background:color-mix(in srgb, var(--card) 96%, transparent);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+nav.tabs button{background:none;border:0;color:var(--muted);font-family:inherit;font-size:10px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 1px;border-radius:12px;cursor:pointer;min-width:0}
+nav.tabs button .ic{font-size:18px;line-height:1.1}
+nav.tabs button span.lb{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--text);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+nav.tabs button[aria-selected="true"] .ic{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 70%,transparent))}
+
+/* ===== البطاقات ===== */
+.card{background:color-mix(in srgb, var(--card) 95%, transparent);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);margin-bottom:12px}
+.card.tight{padding:12px}
+.card h2{font-size:14.5px;margin:0 0 4px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card p.sub{margin:0 0 10px;color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== المؤقت ===== */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);
+  border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.modes button{border:0;background:none;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:800;
+  padding:9px 4px;border-radius:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modes button[aria-pressed="true"]{background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff;
+  box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+.dial{position:relative;width:min(300px,80vw);margin:2px auto 6px;aspect-ratio:1/1}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:12px}
+.dial .time{font-size:clamp(34px,11vw,46px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}
+.dial .mlabel{font-size:12px;color:var(--muted);font-weight:800}
+.dial .mini{font-size:11px;color:var(--muted);margin-top:2px}
+.dial.running .time{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.72}}
+.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--text);font-family:inherit;font-weight:800;
+  font-size:13.5px;padding:12px 10px;border-radius:14px;cursor:pointer;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;min-width:0;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(145deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;
+  box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.good{background:linear-gradient(145deg,#059669,#34d399);border-color:transparent;color:#04231a}
+.btn.warn{background:linear-gradient(145deg,#b45309,#fbbf24);border-color:transparent;color:#2b1a00}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.42;cursor:not-allowed;box-shadow:none;filter:grayscale(.4)}
+.btn.sm{padding:7px 10px;font-size:12px;border-radius:10px}
+.btn.block{width:100%}
+.durrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.pill{border:1px solid var(--line2);background:var(--soft);color:var(--text);font-family:inherit;font-weight:800;
+  font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer}
+.pill[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 30%,transparent);border-color:var(--accent)}
+input[type="number"],input[type="text"],input[type="url"],select{background:var(--card2);border:1px solid var(--line2);
+  color:var(--text);border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13px;min-width:0;max-width:100%}
+input[type="range"]{accent-color:var(--accent);width:100%}
+label.lbl{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+
+/* ===== أشرطة التقدم ===== */
+.bar{height:9px;border-radius:999px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .4s}
+.bar.small{height:7px}
+
+/* ===== متجر البريك ===== */
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.item .em{font-size:26px;line-height:1}
+.item .nm{font-weight:800;font-size:13.5px}
+.item .meta{font-size:11.5px;color:var(--muted)}
+.item .price{font-weight:800;font-size:14px;color:var(--coin);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.item .price s{color:var(--muted);font-weight:600;font-size:11.5px}
+.item.locked{opacity:.85}
+.item.unlocked{border-color:color-mix(in srgb,var(--good) 55%,transparent)}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;
+  background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 40%,transparent)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.badge.muted{background:var(--soft);color:var(--muted);border-color:var(--line)}
+.badge.ai{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);letter-spacing:.2px}
+
+/* ===== الشهادات ===== */
+.cert{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;
+  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cert::after{content:"";position:absolute;inset:0;background:radial-gradient(180px 90px at 50% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%);pointer-events:none}
+.cert .em{font-size:40px;line-height:1.1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.cert .tt{font-weight:800;font-size:14px}
+.cert .ds{font-size:11.5px;color:var(--muted);min-height:34px}
+.cert.locked .em{filter:grayscale(1) blur(1px);opacity:.5}
+.cert .wm{margin-top:2px}
+
+/* ===== الموسيقى والخلفيات ===== */
+.lockbox{position:relative;border:1px dashed var(--line2);border-radius:16px;padding:16px;text-align:center;background:var(--soft)}
+.lockbox .biglock{font-size:34px;line-height:1}
+.bggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.swatch{height:74px;border-radius:14px;border:1px solid var(--line2);position:relative;cursor:pointer;overflow:hidden;
+  display:flex;align-items:flex-end;justify-content:center;padding:6px;font-size:10.5px;font-weight:800;color:#fff;
+  text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.swatch .lk{position:absolute;top:5px;left:5px;font-size:13px;background:rgba(0,0,0,.45);border-radius:8px;padding:1px 5px}
+.swatch .pv{position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;display:grid;place-items:center;font-size:22px;background:rgba(0,0,0,.35)}
+.swatch:active .pv{opacity:1}
+.trackrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;background:var(--soft)}
+.trackrow .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:700}
+.trackrow.playing{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+
+/* ===== سبوتيفاي ===== */
+.warnbox{border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 12%,transparent);
+  border-radius:14px;padding:11px 13px;font-size:12px;color:var(--warn);line-height:1.7}
+.warnbox b{color:var(--text)}
+.embedwrap{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:10px;min-height:152px;position:relative;background:var(--soft)}
+.embedwrap iframe{display:block;width:100%;border:0}
+.embedwrap .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center;padding:14px}
+
+/* ===== الرسم البياني ===== */
+.chartbox{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 8px 4px}
+.chartbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+
+/* ===== الإحصاءات ===== */
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center;min-width:0}
+.stat .v{font-size:19px;font-weight:800;line-height:1.2}
+.stat .k{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+
+/* ===== التوست + المودال ===== */
+#toasts{position:fixed;bottom:104px;left:0;right:0;z-index:80;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;padding:0 12px}
+.toast{background:var(--card2);border:1px solid var(--line2);color:var(--text);border-radius:13px;padding:9px 14px;
+  font-size:12.5px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:420px;text-align:center;
+  animation:toastIn .28s ease both;display:flex;gap:7px;align-items:center}
+.toast.good{border-color:color-mix(in srgb,var(--good) 55%,transparent)}
+.toast.bad{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.toast.warn{border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#flash{position:fixed;inset:0;background:var(--accent);opacity:0;pointer-events:none;z-index:70;transition:opacity .45s}
+#flash.on{opacity:.22}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(3,6,15,.86);
+  display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line2);border-radius:20px;padding:14px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.modal canvas{width:100%;height:auto;border-radius:12px;display:block;background:#0b1020}
+.hidden{display:none!important}
+.note{font-size:11.5px;color:var(--muted);line-height:1.7}
+.sep{height:1px;background:var(--line);margin:12px 0}
+h3.sec{font-size:13px;margin:0 0 8px;font-weight:800;color:var(--accent2)}
+
+/* ===== شاشة الحساب والمزامنة ===== */
+input[type="email"],input[type="password"]{background:var(--card2);border:1px solid var(--line2);
+  color:var(--text);border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13px;min-width:0;max-width:100%}
+#acctEmail,#acctPass{width:100%;text-align:left;direction:ltr}
+#accountBtn{position:relative}
+#accountBtn.signed{border-color:color-mix(in srgb,var(--good) 62%,transparent)}
+#accountBtn.signed::after{content:"";position:absolute;top:-3px;inset-inline-start:-3px;width:9px;height:9px;border-radius:50%;
+  background:var(--good);box-shadow:0 0 7px var(--good)}
+.acctpill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--soft);
+  border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:11px;max-width:100%}
+.acctpill i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.acctpill.on{color:var(--text);border-color:color-mix(in srgb,var(--good) 55%,transparent)}
+.acctpill.on i{background:var(--good);box-shadow:0 0 8px var(--good)}
+.acctpill.busy i{background:var(--warn);animation:pulse 1.2s ease-in-out infinite}
+.acctpill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.acctpill.bad i{background:var(--bad)}
+.acctrow{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card2);
+  border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;margin-bottom:10px}
+.acctrow b{font-weight:800;max-width:68%;direction:ltr;text-align:left;overflow-wrap:anywhere;line-height:1.45}
+#acctMsg{min-height:19px;margin-top:10px}
+#acctMsg.bad{color:var(--bad)}
+#acctMsg.good{color:var(--good)}
+#acctMsg.warn{color:var(--warn)}
+@media(max-width:400px){
+  .controls{grid-template-columns:1.15fr 1fr 1fr;gap:6px}
+  .btn{font-size:12px;padding:11px 6px}
+  .card{padding:13px}
+  .chip{padding:4px 9px;font-size:11.5px}
+  .brand h1{font-size:14.5px}
+}
+</style>
+</head>
+<body>
+<!-- طبقات الخلفية والتعتيم -->
+<div id="bgLayer"></div>
+<div id="dimLayer"></div>
+<div id="flash"></div>
+
+<div class="wrap">
+  <!-- ===== الهيدر: الشعار + الرصيد + الجواهر + المستوى ===== -->
+  <header class="top">
+    <div class="brand">
+      <div class="logo">⏱️</div>
+      <div>
+        <h1>مؤقت المذاكرة بالكوينز</h1>
+        <small>ذاكر… اجمع كوينز… افتح بريك</small>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip coin" title="رصيد الكوينز">🪙 <b id="coinsVal">0</b></span>
+      <span class="chip gem" title="جواهر الالتزام">💎 <b id="gemsVal">0</b></span>
+      <span class="chip lvl" title="مستواك">⭐ <b id="levelVal">1</b></span>
+      <button class="iconbtn" id="accountBtn" title="حسابي" aria-label="حسابي">👤</button>
+      <button class="iconbtn" id="themeBtn" title="الوضع الليلي / النهاري" aria-label="تبديل الوضع">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 1) تبويب المؤقت ============ -->
+    <section class="pane" id="pane-timer">
+      <div class="card">
+        <!-- اختيار الوضع: مذاكرة / بريك مدفوع / تحدي -->
+        <div class="modes" role="group" aria-label="وضع المؤقت">
+          <button data-mode="focus" aria-pressed="true">🎯 مذاكرة</button>
+          <button data-mode="break" aria-pressed="false">☕ بريك مدفوع</button>
+          <button data-mode="challenge" aria-pressed="false">🔥 تحدي</button>
+        </div>
+
+        <!-- دائرة العد التنازلي -->
+        <div class="dial" id="dial">
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r="128" fill="none" stroke="rgba(128,140,180,.22)" stroke-width="14"/>
+            <circle id="ringFg" cx="150" cy="150" r="128" fill="none" stroke="url(#gradRing)" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="804.2" stroke-dashoffset="0"/>
+            <defs>
+              <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="var(--accent)"/>
+                <stop offset="100%" stop-color="var(--accent2)"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="center">
+            <div class="time" id="timeText">25:00</div>
+            <div class="mlabel" id="modeLabel">جلسة مذاكرة</div>
+            <div class="mini" id="sessionSub">25 دقيقة</div>
+          </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="controls">
+          <button class="btn primary" id="startBtn">▶ بدء</button>
+          <button class="btn" id="pauseBtn" disabled>⏸ إيقاف مؤقت</button>
+          <button class="btn ghost" id="resetBtn">↺ إعادة ضبط</button>
+        </div>
+
+        <!-- اختيار مدة الجلسة -->
+        <div class="durrow">
+          <span class="lbl" style="margin:0">مدة الجلسة:</span>
+          <button class="pill" data-min="15">15د</button>
+          <button class="pill" data-min="25" aria-pressed="true">25د</button>
+          <button class="pill" data-min="50">50د</button>
+          <button class="pill" data-min="90">90د</button>
+          <input type="number" id="customMin" min="1" max="180" placeholder="مخصص" style="width:88px">
+          <button class="btn sm" id="applyCustom">تطبيق</button>
+        </div>
+      </div>
+
+      <!-- كوينز الجلسة والمضاعف -->
+      <div class="card tight">
+        <div class="grid3">
+          <div class="stat"><div class="v" id="sessionCoins">0</div><div class="k">كوينز الجلسة</div></div>
+          <div class="stat"><div class="v" id="multChip">×1</div><div class="k">مضاعف التركيز</div></div>
+          <div class="stat"><div class="v" id="streakChip">0</div><div class="k">جلسات متتالية</div></div>
+        </div>
+        <p class="note" style="margin:9px 0 0">الكوينز بتتحسب بالوقت الحقيقي اللي بتذاكر فيه (1 كوين لكل دقيقة)، ومش بتزيد بالضغط على الأزرار. مكافأة إضافية لو خلصت الجلسة كاملة بدون إيقاف.</p>
+      </div>
+
+      <!-- شريط التقدم نحو الهدف -->
+      <div class="card tight">
+        <div class="row between" style="margin-bottom:6px">
+          <h2 style="margin:0">🎯 هدفك الحالي</h2>
+          <span class="badge muted" id="goalText">0 / 50 كوين</span>
+        </div>
+        <div class="bar"><i id="goalBar"></i></div>
+        <p class="note" id="goalHint" style="margin:8px 0 0">أول بريك بيفتح عند 50 كوين = 10 دقايق بريك.</p>
+      </div>
+
+      <!-- بريك مدفوع مستني تأكيد -->
+      <div class="card hidden" id="pendingCard" style="border-color:color-mix(in srgb,var(--good) 50%,transparent)">
+        <h2>✅ بريك جاهز</h2>
+        <p class="sub" id="pendingText">عندك بريك 10 دقايق مستني التأكيد.</p>
+        <div class="row" style="margin-bottom:9px">
+          <label class="lbl" for="prepSelect" style="margin:0">تجهيز قبل البريك:</label>
+          <select id="prepSelect">
+            <option value="0">بدون تجهيز</option>
+            <option value="5">5 ثواني</option>
+            <option value="10" selected>10 ثواني</option>
+            <option value="30">30 ثانية</option>
+          </select>
+        </div>
+        <button class="btn good block" id="confirmBreakBtn">ابدأ البريك الآن</button>
+        <p class="note" style="margin:8px 0 0">عدّاد البريك مش هيبدأ غير لما تضغط التأكيد (وضع البريك المشروط).</p>
+      </div>
+
+      <!-- نشاط مقترح للبريك -->
+      <div class="card hidden" id="suggestCard">
+        <h2>💡 نشاط مقترح للبريك</h2>
+        <p class="sub" id="suggestText" style="margin:0;font-size:13px;color:var(--text)"></p>
+      </div>
+
+      <!-- خزنة البريك الطارئ -->
+      <div class="card tight">
+        <div class="row between">
+          <h2 style="margin:0">🧰 خزنة البريك الطارئ</h2>
+          <span class="badge muted" id="vaultBadge">0 / 40</span>
+        </div>
+        <div class="bar small" style="margin:8px 0"><i id="vaultBar"></i></div>
+        <p class="note" id="vaultText" style="margin:0 0 9px">بيتخصم تلقائيًا 20% من كوينز كل جلسة وتتخزن هنا، ولما توصل 40 كوين تفتح بريك طويل 30 دقيقة آخر اليوم.</p>
+        <button class="btn sm" id="vaultBtn" disabled>افتح بريك الخزنة (30 دقيقة)</button>
+      </div>
+
+      <!-- صندوق ضريبة التسويف (كوينز فقط) -->
+      <div class="card tight">
+        <div class="row between">
+          <h2 style="margin:0">⏳ صندوق ضريبة التسويف</h2>
+          <span class="badge warn" id="taxBadge">0 كوين</span>
+        </div>
+        <p class="note" style="margin:6px 0 0">لو أوقفت المذاكرة بدري أو سبت التطبيق وفتحت تاب تاني فترة طويلة، بيتخصم منك كوينز بسيطة وتتحول هنا. <span id="taxEvents">0 مرة</span> لحد الآن.</p>
+        <label class="row" style="margin-top:8px;gap:7px;font-size:12px;color:var(--muted)">
+          <input type="checkbox" id="taxToggle" checked> تفعيل خصم ضريبة التسويف
+        </label>
+      </div>
+    </section>
+
+    <!-- ============ 2) متجر البريك ============ -->
+    <section class="pane hidden" id="pane-breaks">
+      <div class="card">
+        <h2>🛒 متجر البريك</h2>
+        <p class="sub">كل بريك بيتشترى بالكوينز اللي جمعتها من المذاكرة. أول بريك سعره ثابت 50 كوين.</p>
+        <div id="loyaltyBanner" class="warnbox hidden" style="margin-bottom:12px"></div>
+        <div class="shopgrid" id="breakGrid"></div>
+        <div class="sep"></div>
+        <div class="row between">
+          <h3 class="sec" style="margin:0">تعديل المتجر</h3>
+          <button class="btn sm ghost" id="editShopBtn">✏️ وضع التعديل</button>
+        </div>
+        <div class="hidden" id="shopEditor">
+          <p class="note">تقدر تزوّد مكافأة بريك جديدة أو تمسح/تغيّر سعر أي مكافأة.</p>
+          <div class="row" style="margin:8px 0">
+            <input type="text" id="newName" placeholder="اسم المكافأة (مثال: بريك قهوة)" style="flex:1;min-width:130px">
+            <input type="number" id="newMin" placeholder="دقايق" min="1" max="180" style="width:82px">
+            <input type="number" id="newPrice" placeholder="سعر" min="1" max="5000" style="width:82px">
+            <button class="btn sm primary" id="addRewardBtn">+ إضافة</button>
+          </div>
+          <p class="note" id="shopMsg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3) الشهادات ============ -->
+    <section class="pane hidden" id="pane-certs">
+      <div class="card">
+        <h2>🏅 شهادات الإنجاز</h2>
+        <p class="sub">شهادات تحفيزية تجريبية (وهمية) بتفتح لما مجموع الكوينز اللي جمعتها يوصل حد معين. مفيش أي علامات تجارية حقيقية، وكل شهادة عليها علامة واضحة إنها مولّدة بالذكاء الاصطناعي وللتحفيز فقط.</p>
+        <div class="shopgrid" id="certGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 4) الموسيقى والخلفيات ============ -->
+    <section class="pane hidden" id="pane-music">
+      <div class="card">
+        <h2>🎵 مشغل الأغاني (مقفول بالكوينز)</h2>
+        <p class="sub">اشتري تذكرة أغنية بالكوينز وبعدها بس تقدر تختار ملف صوتي من جهازك وتشغله.</p>
+        <div id="musicLocked">
+          <div class="lockbox">
+            <div class="biglock">🔒</div>
+            <p style="margin:6px 0 10px;font-size:12.5px;color:var(--muted)">المشغل مقفول. اختار تذكرة:</p>
+            <div class="grid2">
+              <button class="btn" id="buySong30">🎟️ تذكرة أغنية<br><small>30 كوين</small></button>
+              <button class="btn" id="buyAlbum50">🎟️ تذكرة ألبوم (5 أغاني)<br><small>50 كوين</small></button>
+            </div>
+          </div>
+        </div>
+        <div id="musicUnlocked" class="hidden">
+          <div class="row between" style="margin-bottom:9px">
+            <span class="badge" id="musicTicketBadge">تذكرة مفتوحة</span>
+            <input type="file" id="audioInput" accept="audio/*" multiple style="max-width:100%">
+          </div>
+          <div id="trackList"></div>
+          <div class="row" style="margin-top:6px">
+            <button class="btn sm" id="playBtn" disabled>▶ تشغيل</button>
+            <button class="btn sm" id="nextBtn" disabled>⏭ التالي</button>
+            <span class="note" id="nowPlaying">مفيش ملف مختار</span>
+          </div>
+          <div class="row" style="margin-top:9px">
+            <label class="lbl" for="volRange" style="margin:0">الصوت</label>
+            <input type="range" id="volRange" min="0" max="100" value="70" style="flex:1;min-width:120px">
+          </div>
+          <p class="note" style="margin:8px 0 0">الأغنية بتشتغل تلقائيًا في وضع البريك المدفوع وبتتوقف لما ترجع للمذاكرة.</p>
+        </div>
+        <p class="note" id="idbMsg" style="margin-top:10px"></p>
+      </div>
+
+      <div class="card">
+        <h2>🖼️ خلفيات التطبيق (مقفولة بالكوينز)</h2>
+        <p class="sub">بدل الخلفية السوداء: تدرجات هادية ومناظر مرسومة، وبعد شراء بطاقة الخلفية المخصصة تقدر ترفع صورة من جهازك.</p>
+        <div class="bggrid" id="bgGrid"></div>
+        <input type="file" id="bgFile" accept="image/*" class="hidden">
+        <div class="row" style="margin-top:12px">
+          <label class="lbl" for="dimRange" style="margin:0">تعتيم الخلفية</label>
+          <input type="range" id="dimRange" min="0" max="85" value="45" style="flex:1;min-width:120px">
+          <span class="badge muted" id="dimVal">45%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5) سبوتيفاي ============ -->
+    <section class="pane hidden" id="pane-spotify">
+      <div class="card">
+        <h2>🎧 ربط سبوتيفاي</h2>
+        <p class="sub">اشتري بطاقة سبوتيفاي بالكوينز عشان تفتح خانة لصق رابط أغنية أو بلاي ليست.</p>
+        <div id="spLocked">
+          <div class="lockbox">
+            <div class="biglock">🔒</div>
+            <p style="margin:6px 0 10px;font-size:12.5px;color:var(--muted)">بطاقة سبوتيفاي مقفولة</p>
+            <button class="btn primary" id="spBuyBtn">🎫 افتح بطاقة سبوتيفاي — 60 كوين</button>
+          </div>
+        </div>
+        <div id="spUnlocked" class="hidden">
+          <label class="lbl" for="spLink">رابط أو URI الأغنية / البلاي ليست</label>
+          <div class="row">
+            <input type="text" id="spLink" placeholder="https://open.spotify.com/track/… أو spotify:track:…" style="flex:1;min-width:160px">
+            <button class="btn sm primary" id="spLoadBtn">تحميل المشغل</button>
+          </div>
+          <div class="embedwrap" id="spEmbedWrap">
+            <div class="placeholder" id="spPlaceholder">المشغل هيظهر هنا بعد ما تحط رابط صحيح</div>
+          </div>
+          <p class="note" style="margin-top:8px">مشغل Spotify Embed محتاج إنترنت عشان يحمّل الأغنية من سبوتيفاي نفسها. التطبيق كله شغال أوفلاين، بس المشغل ده بالذات بيحتاج نت.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚙️ المسار المتقدم (اختياري وغير مفعّل)</h2>
+        <div class="warnbox" style="margin-bottom:10px">
+          <b>⚠️ مش هيشتغل من ملف محلي.</b> المسار ده (Web Playback SDK / Web API) محتاج:
+          <br>• استضافة على <b>HTTPS</b> أو <b>localhost</b> — فتح الملف مباشرة (file://) مش كفاية.
+          <br>• حساب <b>Spotify Premium</b>.
+          <br>• تسجيل Redirect URI في لوحة مطوري سبوتيفاي.
+          <br>• قفل التشغيل الصارم <b>مش مضمون بالكامل</b> جوه المتصفح، لأن أي حد يقدر يفتح سبوتيفاي لوحده.
+        </div>
+        <label class="lbl" for="spClientId">Spotify Client ID</label>
+        <div class="row">
+          <input type="text" id="spClientId" placeholder="Client ID بتاعك" style="flex:1;min-width:160px" disabled>
+          <button class="btn sm" id="spConnectBtn" disabled>اتصال</button>
+        </div>
+        <p class="note" style="margin-top:8px">الحقل والأزرار معطّلة عن قصد: المسار ده مش مفعّل في النسخة الأوفلاين، ومش بنضحك عليك ونقول إنه شغال.</p>
+      </div>
+    </section>
+
+    <!-- ============ 6) الإحصاءات والإعدادات ============ -->
+    <section class="pane hidden" id="pane-stats">
+      <div class="card">
+        <h2>📊 مقارنة الأسبوع</h2>
+        <p class="sub">دقايق المذاكرة مقابل دقايق البريك اللي اشتريتها خلال آخر 7 أيام.</p>
+        <div class="chartbox"><div id="chartWrap"></div></div>
+        <div class="legend">
+          <span><i style="background:#7c5cff"></i>مذاكرة</span>
+          <span><i style="background:#22d3ee"></i>بريك مشترى</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📈 إحصاءاتك</h2>
+        <div class="grid3">
+          <div class="stat"><div class="v" id="stTotal">0</div><div class="k">إجمالي دقايق مذاكرة</div></div>
+          <div class="stat"><div class="v" id="stSessions">0</div><div class="k">جلسات مكتملة</div></div>
+          <div class="stat"><div class="v" id="stBest">0</div><div class="k">أطول سلسلة</div></div>
+          <div class="stat"><div class="v" id="stEarned">0</div><div class="k">إجمالي الكوينز المكتسبة</div></div>
+          <div class="stat"><div class="v" id="stTax">0</div><div class="k">كوينز ضريبة التسويف</div></div>
+          <div class="stat"><div class="v" id="stLevel">1</div><div class="k">المستوى</div></div>
+        </div>
+        <div class="row" style="margin-top:11px">
+          <label class="lbl" for="goalMinInput" style="margin:0">هدف اليوم (دقايق):</label>
+          <input type="number" id="goalMinInput" min="10" max="600" value="60" style="width:92px">
+          <button class="btn sm" id="goalMinSave">حفظ</button>
+          <span class="note" id="dailyGoalNote"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💎 جواهر الالتزام (Streak Gems)</h2>
+        <p class="sub">الجوهرة بتتجاب مرة واحدة بس لما تخلّص هدف اليوم كامل. استخدمها في فتح ثيمات ألوان أو نغمات تنبيه.</p>
+        <h3 class="sec">ثيمات الألوان</h3>
+        <div class="shopgrid" id="themeGrid"></div>
+        <h3 class="sec" style="margin-top:12px">نغمات التنبيه</h3>
+        <div class="shopgrid" id="toneGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>💾 النسخ الاحتياطي</h2>
+        <p class="sub">كل حاجة محفوظة على جهازك في localStorage (والملفات الصوتية/الصور في IndexedDB).</p>
+        <div class="row">
+          <button class="btn sm" id="exportBtn">⬇️ تصدير نسخة JSON</button>
+          <label class="btn sm" style="cursor:pointer">⬆️ استيراد نسخة<input type="file" id="importFile" accept="application/json,.json" class="hidden"></label>
+          <button class="btn sm" id="resetBtn" style="border-color:color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad)">🗑️ إعادة تعيين</button>
+        </div>
+        <p class="note" id="backupMsg" style="margin-top:9px"></p>
+      </div>
+
+      <div class="card">
+        <h2>👤 الحساب والمزامنة</h2>
+        <p class="sub">اربط حساب بإيميل وكلمة سر عشان رصيدك وشهاداتك يتحفظوا في السحابة وتلاقيهم على أي جهاز.</p>
+        <div class="row">
+          <button class="btn sm" id="accountBtn2">افتح شاشة الحساب</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 7) شاشة الحساب والمزامنة ============ -->
+    <section class="pane hidden" id="pane-account">
+      <div class="card">
+        <h2>👤 حسابي والمزامنة</h2>
+        <p class="sub">سجّل بإيميل وكلمة سر عشان رصيدك وشهاداتك وسجل جلساتك يتحفظوا في السحابة، وتلاقيهم على أي جهاز.</p>
+        <div class="acctpill" id="acctStatus"><i></i><span>محلي فقط</span></div>
+
+        <!-- مش مسجل -->
+        <div id="acctSignedOut">
+          <label class="lbl" for="acctEmail">الإيميل</label>
+          <input type="email" id="acctEmail" inputmode="email" autocomplete="email" spellcheck="false" placeholder="name@gmail.com">
+          <label class="lbl" for="acctPass" style="margin-top:9px">كلمة السر</label>
+          <input type="password" id="acctPass" autocomplete="current-password" placeholder="••••••••">
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="acctSignIn">تسجيل الدخول</button>
+            <button class="btn" id="acctSignUp">إنشاء حساب</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn sm ghost" id="acctReset">نسيت كلمة السر؟</button>
+          </div>
+        </div>
+
+        <!-- مسجل -->
+        <div id="acctSignedIn" class="hidden">
+          <div class="acctrow"><span class="note">الإيميل</span><b id="acctWho" dir="ltr"></b></div>
+          <div class="row">
+            <button class="btn primary" id="acctSyncNow">🔄 مزامنة الآن</button>
+            <button class="btn sm" id="acctSignOut">تسجيل الخروج</button>
+          </div>
+          <p class="note" id="acctLast"></p>
+        </div>
+
+        <p class="note" id="acctMsg"></p>
+      </div>
+
+      <div class="card">
+        <h2>🔀 قاعدة الدمج</h2>
+        <p class="note" id="mergeRule" style="color:var(--text);font-weight:700">الدمج: أكبر رصيد + الشهادات والفتحات + السجل الأكمل.</p>
+        <p class="note" style="margin-top:5px">إعدادات الجهاز ده (الثيم، الصوت، الخلفية، الموسيقى) بتفضل زي ما هي.</p>
+      </div>
+
+      <div class="card">
+        <h2>📁 الملفات على جهازك</h2>
+        <p class="note">الموسيقى اللي بترفعها والخلفيات المخصصة بتتخزن على جهازك في IndexedDB ومش بتترفع للسحابة. التخزين السحابي للملفات في Firebase بقى محتاج خطة مدفوعة، فالتطبيق مش بيحاول يرفع أي ملف.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- شريط التنقل السفلي -->
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="timer"><span class="ic">⏱️</span><span class="lb">المؤقت</span></button>
+  <button role="tab" aria-selected="false" data-tab="breaks"><span class="ic">🛒</span><span class="lb">البريك</span></button>
+  <button role="tab" aria-selected="false" data-tab="certs"><span class="ic">🏅</span><span class="lb">الشهادات</span></button>
+  <button role="tab" aria-selected="false" data-tab="music"><span class="ic">🎵</span><span class="lb">الموسيقى</span></button>
+  <button role="tab" aria-selected="false" data-tab="spotify"><span class="ic">🎧</span><span class="lb">سبوتيفاي</span></button>
+  <button role="tab" aria-selected="false" data-tab="stats"><span class="ic">📊</span><span class="lb">الإحصاءات</span></button>
+</nav>
+
+<div id="toasts"></div>
+
+<!-- مودال الشهادات -->
+<div class="modal" id="certModal">
+  <div class="box">
+    <div class="row between" style="margin-bottom:9px">
+      <h2 style="margin:0">🏅 شهادتك</h2>
+      <button class="iconbtn" id="closeCert">✕</button>
+    </div>
+    <canvas id="certCanvas" width="900" height="600"></canvas>
+    <p class="note" style="margin:9px 0 10px">العلامة المائية "AI Generated / Demo" جزء من الصورة نفسها ومش بتتشال عند التحميل.</p>
+    <div class="row">
+      <button class="btn primary" id="dlCertBtn">⬇️ تحميل كصورة PNG</button>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ============================================================
+   مؤقت المذاكرة بالكوينز — تطبيق ملف واحد
+   كل حاجة هنا أوفلاين: مفيش أي مكتبات خارجية ولا طلبات شبكة.
+   التعليقات بالعربي عشان الكود يبقى مفهوم.
+   ============================================================ */
+
+/* ---------- أدوات مساعدة صغيرة ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const pad2 = n => String(n).padStart(2, '0');
+const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); };
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const DAY_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const DAY_SHORT = ['حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'];
+const nf = n => Math.round(n).toLocaleString('en-US');
+
+/* ---------- المفاتيح والإعدادات الافتراضية ---------- */
+const LS_KEY = 'studyCoinTimer.v1';
+const DB_NAME = 'studyCoinFiles';
+const DB_STORE = 'files';
+
+/* مكافآت البريك الافتراضية (قابلة للتعديل من المتجر) */
+const DEFAULT_SHOP = [
+  { id: 'b10', name: 'بريك سريع',        em: '☕', min: 10, price: 50,  tier: 'basic' },
+  { id: 'b15', name: 'بريك متوسط',       em: '🍟', min: 15, price: 70,  tier: 'mid'   },
+  { id: 'b25', name: 'بريك طويل',        em: '🍕', min: 25, price: 110, tier: 'mid'   },
+  { id: 'b45', name: 'بريك محترم',       em: '🍔', min: 45, price: 190, tier: 'big'   },
+  { id: 'b60', name: 'بريك الأبطال',     em: '🏆', min: 60, price: 240, tier: 'big'   }
+];
+
+/* الشهادات: إيموجيز فقط، بدون أسماء أو شعارات علامات تجارية */
+const CERTS = [
+  { id: 'c100',  em: '🏆', title: 'شهادة بطل التركيز',        need: 100,  desc: 'أول 100 كوين… بداية صح.' },
+  { id: 'c300',  em: '🍔', title: 'قسيمة وجبة سريعة (وهمية)',  need: 300,  desc: 'مكافأة تحفيزية خيالية، مش قابلة للاستخدام.' },
+  { id: 'c500',  em: '🍗', title: 'شهادة التزام أسبوعي',       need: 500,  desc: 'أسبوع كامل من التركيز.' },
+  { id: 'c800',  em: '🍕', title: 'شهادة مايسترو البريك',      need: 800,  desc: 'بريك محسوب… مش هروب.' },
+  { id: 'c1200', em: '☕', title: 'شهادة أسطورة التركيز',      need: 1200, desc: 'مستوى نادر جدًا.' }
+];
+
+/* الخلفيات: تدرجات + مناظر SVG مرسومة */
+const BGS = [
+  { id: 'g_night', name: 'ليل هادي',  price: 20, css: 'linear-gradient(160deg,#0b1226 0%,#1b2440 55%,#2b1f4d 100%)' },
+  { id: 'g_sea',   name: 'بحر',       price: 25, css: 'linear-gradient(160deg,#062a3a 0%,#0b5d6b 60%,#0f9b8e 100%)' },
+  { id: 'g_sun',   name: 'غروب',      price: 30, css: 'linear-gradient(160deg,#2b1055 0%,#7b2d8b 45%,#e2703a 100%)' },
+  { id: 'g_forest',name: 'غابة',      price: 30, css: 'linear-gradient(160deg,#0a1f14 0%,#12452f 60%,#1f7a4d 100%)' },
+  { id: 's_mount', name: 'جبال SVG',  price: 40, svg: 'mount' },
+  { id: 's_stars', name: 'نجوم SVG',  price: 40, svg: 'stars' }
+];
+
+/* الثيمات والنغمات اللي بتتفتح بالجواهر */
+const THEMES = [
+  { id: 'violet', name: 'بنفسجي', cost: 0, c1: '#7c5cff', c2: '#22d3ee' },
+  { id: 'mint',   name: 'نعناعي', cost: 2, c1: '#14b8a6', c2: '#34d399' },
+  { id: 'sunset', name: 'غروب',   cost: 2, c1: '#f97316', c2: '#f43f5e' },
+  { id: 'ocean',  name: 'محيط',   cost: 3, c1: '#3b82f6', c2: '#06b6d4' },
+  { id: 'rose',   name: 'وردي',   cost: 3, c1: '#ec4899', c2: '#8b5cf6' }
+];
+const TONES = [
+  { id: 'soft',  name: 'نغمة هادية', cost: 0 },
+  { id: 'chime', name: 'جرس مزدوج',  cost: 1 },
+  { id: 'bell',  name: 'بيل طويل',   cost: 2 }
+];
+
+/* أنشطة البريك المقترحة */
+const ACTIVITIES = [
+  '🤸 تمدد سريع: قف ومد إيديك لفوق 30 ثانية ولف رقبتك بهدوء.',
+  '💧 اشرب كوباية مية كاملة قبل ما ترجع.',
+  '🌬️ تنفس 4-7-8: شهيق 4 ثواني، حبس 7، زفير 8. كرر 4 مرات.',
+  '👀 إبعاد النظر عن الشاشة: بص على أبعد حاجة في الأوضة 20 ثانية.',
+  '🚶 امشي في الأوضة دقيقتين من غير موبايل.',
+  '🙆 مد ظهرك على الكرسي وارفع صدرك، خد نفس عميق 5 مرات.'
+];
+
+/* ---------- الحالة الافتراضية ---------- */
+function defaultState() {
+  return {
+    v: 1,
+    coins: 0,            // رصيد الكوينز الحالي (ممكن يكون كسر صغير، بنعرضه بالتقريب لتحت)
+    earnedTotal: 0,      // إجمالي الكوينز المكتسبة (بيفتح الشهادات)
+    gems: 0,             // جواهر الالتزام
+    sessions: 0,
+    totalFocusMin: 0,
+    bestStreak: 0,
+    streak: 0,           // جلسات متتالية بدون إيقاف
+    dailyGoalMin: 60,
+    today: { date: dayKey(), focusMin: 0, gemsAwarded: false },
+    vault: 0,            // خزنة البريك الطارئ (كوينز)
+    tax: { coins: 0, events: 0 },
+    pendingBreak: null,  // { id, min, name, em, at }
+    unlocked: {
+      certs: [],
+      music: null,       // null | 'single' | 'album'
+      bgs: [],
+      customBg: false,
+      spotify: false,
+      themes: ['violet'],
+      tones: ['soft']
+    },
+    breakShop: DEFAULT_SHOP.map(x => ({ ...x })),
+    tracks: [],          // [{ id, name }] — الملفات نفسها في IndexedDB
+    history: {},         // 'YYYY-MM-DD' -> { f: دقايق مذاكرة, b: دقايق بريك مشتراة }
+    settings: {
+      theme: 'dark', accent: 'violet', dim: 45, sound: true, tone: 'soft',
+      prep: 10, confirmBreak: true, taxOn: true, bg: null, volume: 70
+    },
+    spotify: { link: '', clientId: '' },
+    log: []              // سجل مختصر لآخر الأحداث
+  };
+}
+
+let state = defaultState();
+let idbOK = true;
+
+/* ---------- قراءة وكتابة التخزين المحلي ---------- */
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    state = deepMerge(defaultState(), saved);
+    // لو اليوم اتغير، نصفّر عداد اليوم
+    if (state.today.date !== dayKey()) {
+      state.today = { date: dayKey(), focusMin: 0, gemsAwarded: false };
+    }
+  } catch (e) {
+    console.warn('مش قادر أقرأ البيانات المحفوظة', e);
+  }
+}
+
+/* دمج عميق بسيط: بياخد الافتراضي ويحط عليه المحفوظ */
+function deepMerge(base, extra) {
+  if (Array.isArray(base)) return Array.isArray(extra) ? extra : base;
+  if (base && typeof base === 'object') {
+    const out = { ...base };
+    if (extra && typeof extra === 'object') {
+      for (const k of Object.keys(extra)) {
+        out[k] = k in base ? deepMerge(base[k], extra[k]) : extra[k];
+      }
+    }
+    return out;
+  }
+  return extra === undefined ? base : extra;
+}
+
+let saveTimer = null;
+function save(now) {
+  const run = () => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch (e) { console.warn('فشل الحفظ', e); }
+    // لو فيه حساب مسجل: نبلّغ المزامنة السحابية (هي اللي بتأجل الرفع)
+    try { if (typeof cloudTouch === 'function') cloudTouch(); } catch (e) {}
+  };
+  if (now) { clearTimeout(saveTimer); run(); return; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(run, 300);
+}
+
+/* ---------- التوست والتنبيهات ---------- */
+function toast(msg, kind = '') {
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; el.style.transition = 'all .3s'; }, 2600);
+  setTimeout(() => el.remove(), 3000);
+}
+function flash() {
+  const f = $('#flash');
+  f.classList.add('on');
+  setTimeout(() => f.classList.remove('on'), 220);
+  setTimeout(() => { f.classList.add('on'); }, 420);
+  setTimeout(() => f.classList.remove('on'), 700);
+}
+
+/* ---------- الأصوات (Web Audio API) ---------- */
+let actx = null;
+function audioCtx() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+  }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+}
+function beep(freq, start, dur, type = 'sine', gain = 0.16) {
+  const ctx = audioCtx(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  const t0 = ctx.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function playAlert(kind) {
+  if (!state.settings.sound) return;
+  const tone = state.settings.tone;
+  if (tone === 'chime') {
+    beep(784, 0, 0.28, 'sine'); beep(1046, 0.22, 0.36, 'sine'); beep(1318, 0.46, 0.5, 'sine');
+  } else if (tone === 'bell') {
+    beep(523, 0, 1.1, 'triangle', 0.14); beep(1046, 0.02, 0.7, 'sine', 0.07);
+  } else {
+    beep(660, 0, 0.2, 'sine', 0.13); beep(880, 0.18, 0.3, 'sine', 0.11);
+  }
+  if (kind === 'coin') { beep(1180, 0.02, 0.09, 'square', 0.05); }
+}
+
+/* ============================================================
+   محرك المؤقت
+   الوقت بيتحسب من timestamps (Date.now) مش من عدّاد setInterval،
+   عشان لو بدّلت تاب أو الجهاز نام يفضل الحساب صح.
+   ============================================================ */
+const T = {
+  mode: 'focus',      // focus | break | challenge
+  running: false,
+  paused: false,
+  dur: 25 * 60,       // المدة المخططة بالثواني
+  base: 0,            // ثواني مجمّعة قبل آخر تشغيل
+  segStart: 0,        // وقت بداية التشغيل الحالي
+  awardedSec: 0,      // الثواني اللي اتحسب عليها كوينز
+  sessionCoins: 0,
+  pausedOnce: false,
+  hiddenAt: 0,
+  lastTaxAt: 0,
+  lastSaveAt: 0
+};
+
+/* الثواني المنقضية فعليًا */
+function elapsed() {
+  return T.base + (T.running && !T.paused ? (Date.now() - T.segStart) / 1000 : 0);
+}
+function remaining() { return Math.max(0, T.dur - elapsed()); }
+function multiplier() {
+  if (state.streak >= 5) return 1.5;
+  if (state.streak >= 3) return 1.25;
+  return 1;
+}
+function levelOf(minutes) { return 1 + Math.floor(minutes / 90); }
+
+/* ---------- إضافة كوينز ---------- */
+function addCoins(amount) {
+  if (!isFinite(amount) || amount <= 0) return;
+  state.coins += amount;
+  state.earnedTotal += amount;
+  checkCerts();
+  renderHeader();
+}
+
+/* ---------- ضريبة التسويف (كوينز فقط، مفيش أي فلوس) ---------- */
+function applyTax(reason) {
+  if (!state.settings.taxOn) return 0;
+  const now = Date.now();
+  if (now - T.lastTaxAt < 20000) return 0;      // منع التكرار السريع
+  T.lastTaxAt = now;
+  const base = Math.max(1, Math.round(T.sessionCoins * 0.1));
+  const amount = clamp(base, 1, T.mode === 'challenge' ? 16 : 10);
+  const real = Math.min(amount, Math.floor(state.coins));
+  state.coins = Math.max(0, state.coins - real);
+  state.tax.coins += real;
+  state.tax.events += 1;
+  T.sessionCoins = Math.max(0, T.sessionCoins - real);
+  pushLog('tax', reason + ' (-' + real + ')');
+  save();
+  renderTax();
+  if (real > 0) toast('⏳ ضريبة تسويف: -' + real + ' كوين', 'warn');
+  return real;
+}
+
+/* ---------- خزنة البريك الطارئ ---------- */
+function vaultDeposit(fromCoins) {
+  if (state.vault >= 60) return 0;
+  const dep = Math.min(Math.round(fromCoins * 0.2), 60 - state.vault);
+  if (dep <= 0) return 0;
+  state.vault += dep;
+  state.coins = Math.max(0, state.coins - dep);
+  pushLog('vault', 'ادخار ' + dep + ' كوين');
+  return dep;
+}
+
+/* ---------- سجل الأحداث ---------- */
+function pushLog(type, text) {
+  state.log.unshift({ t: Date.now(), type, text });
+  if (state.log.length > 120) state.log.length = 120;
+}
+
+/* ---------- سجل الأيام (للرسم البياني) ---------- */
+function historyAdd(kind, minutes) {
+  const k = dayKey();
+  if (!state.history[k]) state.history[k] = { f: 0, b: 0 };
+  state.history[k][kind] += minutes;
+}
+
+/* ---------- الهدف اليومي والجواهر ---------- */
+function checkDailyGoal() {
+  if (state.today.date !== dayKey()) state.today = { date: dayKey(), focusMin: 0, gemsAwarded: false };
+  if (!state.today.gemsAwarded && state.today.focusMin >= state.dailyGoalMin) {
+    state.today.gemsAwarded = true;
+    state.gems += 1;
+    pushLog('gem', 'جوهرة هدف اليوم');
+    toast('💎 خدت جوهرة! خلّصت هدف اليوم (' + state.dailyGoalMin + ' دقيقة)', 'good');
+    playAlert('coin');
+  }
+}
+
+/* ---------- فتح الشهادات ---------- */
+function checkCerts() {
+  CERTS.forEach(c => {
+    if (state.earnedTotal >= c.need && !state.unlocked.certs.includes(c.id)) {
+      state.unlocked.certs.push(c.id);
+      pushLog('cert', 'فتح ' + c.title);
+      toast('🏅 شهادة جديدة: ' + c.title, 'good');
+      if ($('#pane-certs').classList.contains('hidden') === false) renderCerts();
+    }
+  });
+}
+
+/* ============================================================
+   تشغيل / إيقاف المؤقت
+   ============================================================ */
+function setMode(mode, silent) {
+  if (T.running && !T.paused) {
+    if (!silent) toast('أوقف الجلسة الحالية الأول', 'warn');
+    return false;
+  }
+  if (T.running) { T.running = false; T.paused = false; }
+  T.mode = mode;
+  T.base = 0; T.segStart = 0; T.awardedSec = 0; T.sessionCoins = 0; T.pausedOnce = false;
+  if (mode === 'break') {
+    T.dur = state.pendingBreak ? state.pendingBreak.min * 60 : 10 * 60;
+  }
+  $$('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  renderTimer();
+  return true;
+}
+
+function setDuration(min) {
+  if (T.running) { toast('أوقف الجلسة الأول قبل تغيير المدة', 'warn'); return; }
+  T.dur = clamp(Math.round(min), 1, 180) * 60;
+  T.base = 0; T.awardedSec = 0; T.sessionCoins = 0;
+  $$('.durrow .pill').forEach(p => p.setAttribute('aria-pressed', String(Number(p.dataset.min) === Math.round(min))));
+  renderTimer();
+}
+
+function startTimer() {
+  if (T.running && !T.paused) return;
+  if (T.mode === 'break' && !state.pendingBreak) {
+    toast('مفيش بريك مدفوع. اشتري بريك من المتجر الأول 🛒', 'warn');
+    return;
+  }
+  audioCtx(); // نفتح سياق الصوت من أول ضغطة (المتصفح بيطلب ذلك)
+  if (T.paused) {
+    // استكمال بعد إيقاف مؤقت
+    T.paused = false;
+    T.segStart = Date.now();
+  } else {
+    T.running = true; T.paused = false; T.segStart = Date.now();
+    T.base = 0; T.awardedSec = 0; T.sessionCoins = 0; T.pausedOnce = false;
+    T.dur = T.mode === 'break' ? (state.pendingBreak ? state.pendingBreak.min * 60 : 600) : T.dur;
+  }
+  if (T.mode === 'break') musicResume(); else musicPause();
+  pushLog('start', T.mode);
+  renderTimer(); save();
+}
+
+function pauseTimer() {
+  if (!T.running || T.paused) return;
+  T.base = elapsed();
+  T.paused = true;
+  T.pausedOnce = true;
+  // ضريبة بسيطة لو وقفت بعد ما بدأت فعلًا
+  if (T.mode !== 'break' && T.base >= 120) applyTax('إيقاف مؤقت');
+  if (T.mode === 'challenge') toast('⚠️ وقفت في وضع التحدي — خسرت مكافأة الإتمام', 'warn');
+  if (T.mode === 'break') musicPause();
+  renderTimer(); save();
+}
+
+function resetTimer(skipTax) {
+  const el = elapsed();
+  const wasRunning = T.running;
+  // تسجيل الدقايق الفعلية اللي اتذاكرت
+  if (T.mode !== 'break' && el >= 30) {
+    const mins = el / 60;
+    state.totalFocusMin += mins;
+    if (state.today.date !== dayKey()) state.today = { date: dayKey(), focusMin: 0, gemsAwarded: false };
+    state.today.focusMin += mins;
+    historyAdd('f', mins);
+  }
+  // ضريبة التسويف لو أوقفت بدري
+  if (!skipTax && T.mode !== 'break' && wasRunning && el >= 60 && el < T.dur - 5) applyTax('إيقاف بدري');
+  // خزنة البريك
+  if (T.sessionCoins > 0) vaultDeposit(T.sessionCoins);
+  // كسر السلسلة لو الجلسة مكتملتش
+  if (wasRunning && el < T.dur - 5 && T.mode !== 'break') state.streak = 0;
+
+  T.running = false; T.paused = false; T.base = 0; T.segStart = 0;
+  T.awardedSec = 0; T.sessionCoins = 0; T.pausedOnce = false;
+  if (T.mode === 'break') musicPause();
+  renderAll(); save();
+}
+
+/* ---------- إتمام جلسة مذاكرة ---------- */
+function completeFocus() {
+  const minutes = T.dur / 60;
+  T.running = false; T.paused = false;
+  state.sessions += 1;
+  state.totalFocusMin += minutes;
+  if (state.today.date !== dayKey()) state.today = { date: dayKey(), focusMin: 0, gemsAwarded: false };
+  state.today.focusMin += minutes;
+  historyAdd('f', minutes);
+
+  // السلسلة: بتزيد بس لو مفيش إيقاف مؤقت
+  if (!T.pausedOnce) {
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+  } else {
+    state.streak = 0;
+  }
+
+  // مكافأة إتمام الجلسة كاملة بدون إيقاف
+  let bonus = 0;
+  if (!T.pausedOnce) {
+    bonus = Math.round(T.sessionCoins * 0.2) + 3;
+    addCoins(bonus);
+    T.sessionCoins += bonus;
+  }
+  vaultDeposit(T.sessionCoins);
+  checkDailyGoal();
+  checkCerts();
+  pushLog('done', 'جلسة ' + minutes + ' دقيقة');
+  playAlert('done'); flash();
+  toast('✅ خلّصت ' + minutes + ' دقيقة' + (bonus ? ' (+' + bonus + ' كوين مكافأة)' : ''), 'good');
+  if (state.coins < 50) toast('فاضل ' + Math.max(0, Math.ceil(50 - state.coins)) + ' كوين على أول بريك 🛒');
+
+  T.base = 0; T.awardedSec = 0; T.sessionCoins = 0; T.pausedOnce = false;
+  renderAll(); save(true);
+}
+
+/* ---------- إتمام البريك ---------- */
+function completeBreak() {
+  T.running = false; T.paused = false;
+  state.pendingBreak = null;
+  musicPause();
+  playAlert('done'); flash();
+  toast('⏰ البريك خلص — يلا نرجع للمذاكرة 🎯', 'good');
+  pushLog('breakdone', 'بريك خلص');
+  T.mode = 'focus';
+  $$('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'focus')));
+  T.base = 0; T.awardedSec = 0; T.sessionCoins = 0;
+  renderAll(); save(true);
+}
+
+/* ---------- الحلقة الرئيسية (تحديث كل ربع ثانية) ---------- */
+function tick() {
+  if (T.running && !T.paused) {
+    const el = elapsed();
+    // كسب الكوينز بالوقت الحقيقي فقط
+    if (T.mode === 'focus' || T.mode === 'challenge') {
+      const delta = el - T.awardedSec;
+      if (delta > 0) {
+        const rate = T.mode === 'challenge' ? 1.5 : 1;
+        const gain = (delta / 60) * rate * multiplier();
+        addCoins(gain);
+        T.sessionCoins += gain;
+        T.awardedSec = el;
+      }
+      if (el >= T.dur) { completeFocus(); return; }
+    } else if (T.mode === 'break') {
+      if (el >= T.dur) { completeBreak(); return; }
+    }
+    if (Date.now() - T.lastSaveAt > 5000) { T.lastSaveAt = Date.now(); save(); }
+  }
+  renderTimer();
+}
+
+/* ---------- إخفاء التاب: منع كسب كوينز وانت مش موجود ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (T.running && !T.paused) {
+      T.hiddenAt = Date.now();
+      T.base = elapsed(); T.segStart = Date.now(); // نثبّت الحساب لحد اللحظة دي
+    }
+  } else if (T.hiddenAt) {
+    const awaySec = (Date.now() - T.hiddenAt) / 1000;
+    T.hiddenAt = 0;
+    if (T.running && !T.paused) {
+      // الثواني اللي كنت فيها بره التطبيق مش بتكسب كوينز
+      T.awardedSec += awaySec;
+      if (awaySec >= 20 && T.mode !== 'break') {
+        const wasTax = state.settings.taxOn;
+        applyTax('تاب تاني ' + Math.round(awaySec / 60 * 10) / 10 + ' دقيقة');
+        if (wasTax) toast('👀 لاحظنا إنك سبت التطبيق ' + Math.round(awaySec) + ' ثانية — الكوينز اتخصمت', 'warn');
+      }
+    }
+    renderAll();
+  }
+});
+
+/* ============================================================
+   متجر البريك: الشراء، التأكيد، خصم الولاء، خزنة البريك
+   ============================================================ */
+const GOALS = [50, 120, 300, 500, 800, 1200];
+let editShop = false;   // وضع تعديل متجر البريك
+
+function loyaltyActive() { return state.coins >= 120; }
+function priceOf(item) {
+  if (item.tier === 'mid' && loyaltyActive()) return Math.round(item.price * 0.85);
+  return item.price;
+}
+
+function buyBreak(id) {
+  const item = state.breakShop.find(x => x.id === id);
+  if (!item) return;
+  if (state.pendingBreak) { toast('عندك بريك جاهز مستني التأكيد ✅', 'warn'); return; }
+  const price = priceOf(item);
+  if (Math.floor(state.coins) < price) {
+    toast('محتاج ' + (price - Math.floor(state.coins)) + ' كوين كمان 🪙', 'warn');
+    return;
+  }
+  state.coins -= price;
+  state.pendingBreak = { id: item.id, min: item.min, name: item.name, em: item.em, at: Date.now() };
+  historyAdd('b', item.min);
+  pushLog('buy', 'بريك ' + item.min + ' دقيقة بـ ' + price);
+  showSuggestion();
+  renderAll(); save(true);
+  toast('🎟️ اشتريت بريك ' + item.min + ' دقيقة — أكّد عشان يبدأ', 'good');
+  switchTab('timer');
+}
+
+/* نشاط مقترح للبريك */
+function showSuggestion() {
+  const a = ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)];
+  $('#suggestText').textContent = a;
+  $('#suggestCard').classList.remove('hidden');
+}
+
+/* تأكيد بدء البريك (وضع البريك المشروط) */
+function confirmBreak() {
+  if (!state.pendingBreak) { toast('مفيش بريك مدفوع', 'warn'); return; }
+  if (T.running && !T.paused) { toast('أوقف الجلسة الأول', 'warn'); return; }
+  const prep = Number($('#prepSelect').value || 0);
+  const begin = () => {
+    setMode('break', true);
+    startTimer();
+    toast('☕ البريك بدأ — استمتع', 'good');
+  };
+  if (prep > 0) {
+    const btn = $('#confirmBreakBtn');
+    let left = prep;
+    btn.disabled = true;
+    $('#pendingText').textContent = 'جهّز نفسك… ' + left + ' ثانية';
+    const iv = setInterval(() => {
+      left -= 1;
+      if (left > 0) { $('#pendingText').textContent = 'جهّز نفسك… ' + left + ' ثانية'; }
+      else { clearInterval(iv); btn.disabled = false; begin(); }
+    }, 1000);
+  } else {
+    begin();
+  }
+}
+
+/* استبدال خزنة البريك ببريك طويل */
+function redeemVault() {
+  if (state.vault < 40) { toast('الخزنة محتاجة 40 كوين على الأقل', 'warn'); return; }
+  if (state.pendingBreak) { toast('عندك بريك جاهز بالفعل', 'warn'); return; }
+  if (T.running && !T.paused) { toast('أوقف الجلسة الأول', 'warn'); return; }
+  state.vault -= 40;
+  state.pendingBreak = { id: 'vault', min: 30, name: 'بريك الخزنة', em: '🧰', at: Date.now() };
+  historyAdd('b', 30);
+  pushLog('vault', 'فتح بريك الخزنة 30 دقيقة');
+  showSuggestion();
+  renderAll(); save(true);
+  toast('🧰 فتحت بريك الخزنة 30 دقيقة — أكّد عشان يبدأ', 'good');
+  switchTab('timer');
+}
+
+/* ============================================================
+   الرسم على الشاشة
+   ============================================================ */
+function renderHeader() {
+  $('#coinsVal').textContent = nf(Math.floor(state.coins));
+  $('#gemsVal').textContent = nf(state.gems);
+  $('#levelVal').textContent = nf(levelOf(state.totalFocusMin));
+  $('#themeBtn').textContent = state.settings.theme === 'dark' ? '🌙' : '☀️';
+}
+
+function renderTimer() {
+  const rem = remaining();
+  $('#timeText').textContent = fmtTime(rem);
+  const labels = { focus: 'جلسة مذاكرة', break: 'بريك مدفوع', challenge: 'وضع التحدي' };
+  $('#modeLabel').textContent = labels[T.mode];
+  const mins = Math.round(T.dur / 60);
+  $('#sessionSub').textContent = mins + ' دقيقة' + (T.mode === 'break' && state.pendingBreak ? ' • ' + state.pendingBreak.name : '');
+  const C = 804.2;
+  const frac = T.dur > 0 ? clamp(rem / T.dur, 0, 1) : 0;
+  $('#ringFg').setAttribute('stroke-dashoffset', String(C * (1 - frac)));
+  $('#dial').classList.toggle('running', T.running && !T.paused);
+
+  $('#startBtn').disabled = T.running && !T.paused;
+  $('#pauseBtn').disabled = !T.running;
+  $('#pauseBtn').textContent = T.paused ? '▶ استكمال' : '⏸ إيقاف مؤقت';
+  $('#sessionCoins').textContent = nf(Math.floor(T.sessionCoins));
+  $('#multChip').textContent = '×' + multiplier();
+  $('#streakChip').textContent = nf(state.streak);
+
+  // شريط الهدف
+  const coins = Math.floor(state.coins);
+  const next = GOALS.find(g => g > coins) || GOALS[GOALS.length - 1];
+  const prev = GOALS.filter(g => g <= coins).pop() || 0;
+  const pct = next === prev ? 100 : clamp(((coins - prev) / (next - prev)) * 100, 0, 100);
+  $('#goalBar').style.width = pct + '%';
+  $('#goalText').textContent = coins + ' / ' + next + ' كوين';
+  $('#goalHint').textContent = next <= 50
+    ? 'أول بريك بيفتح عند 50 كوين = 10 دقايق بريك.'
+    : 'الهدف الجاي: ' + next + ' كوين (فاضل ' + (next - coins) + ').';
+
+  // بريك جاهز
+  const pc = $('#pendingCard');
+  if (state.pendingBreak) {
+    pc.classList.remove('hidden');
+    const pb = state.pendingBreak;
+    $('#pendingText').textContent = (pb.em || '☕') + ' ' + pb.name + ' — ' + pb.min + ' دقيقة. عدّاد البريك مش هيبدأ غير لما تأكد.';
+  } else {
+    pc.classList.add('hidden');
+  }
+
+  renderVault(); renderTax();
+}
+
+function renderVault() {
+  const v = Math.floor(state.vault);
+  $('#vaultBadge').textContent = v + ' / 40';
+  $('#vaultBar').style.width = clamp((v / 40) * 100, 0, 100) + '%';
+  const btn = $('#vaultBtn');
+  btn.disabled = v < 40;
+  $('#vaultText').textContent = v >= 40
+    ? 'الخزنة جاهزة (' + v + ' كوين) — تقدر تفتح بريك طويل 30 دقيقة، والأفضل تستخدمه آخر اليوم.'
+    : 'بيتخصم تلقائيًا 20% من كوينز كل جلسة وتتخزن هنا. فاضل ' + (40 - v) + ' كوين على بريك 30 دقيقة.';
+}
+
+function renderTax() {
+  $('#taxBadge').textContent = nf(Math.floor(state.tax.coins)) + ' كوين';
+  $('#taxEvents').textContent = nf(state.tax.events) + ' مرة';
+  $('#taxToggle').checked = !!state.settings.taxOn;
+}
+
+function renderBreakShop() {
+  const grid = $('#breakGrid');
+  const editing = editShop;
+  grid.innerHTML = state.breakShop.map(it => {
+    const p = priceOf(it);
+    const discounted = p < it.price;
+    const owned = state.pendingBreak && state.pendingBreak.id === it.id;
+    return '<div class="item' + (owned ? ' unlocked' : '') + '">' +
+      '<div class="em">' + it.em + '</div>' +
+      '<div class="nm">' + esc(it.name) + '</div>' +
+      '<div class="meta">' + it.min + ' دقيقة بريك</div>' +
+      '<div class="price">🪙 ' + p + (discounted ? ' <s>' + it.price + '</s> <span class="badge">خصم ولاء</span>' : '') + '</div>' +
+      (owned ? '<span class="badge">مفتوح — أكّد في المؤقت</span>' :
+        '<button class="btn sm primary" data-buy="' + it.id + '"' + (Math.floor(state.coins) < p ? ' disabled' : '') + '>اشتري</button>') +
+      (editing ? '<div class="row" style="gap:5px;margin-top:4px">' +
+        '<input type="number" value="' + it.min + '" min="1" max="180" data-editmin="' + it.id + '" style="width:62px" title="الدقايق">' +
+        '<input type="number" value="' + it.price + '" min="1" max="5000" data-editprice="' + it.id + '" style="width:70px" title="السعر">' +
+        '<button class="btn sm ghost" data-del="' + it.id + '" title="حذف">🗑️</button></div>' : '') +
+      '</div>';
+  }).join('');
+
+  $$('[data-buy]', grid).forEach(b => b.addEventListener('click', () => buyBreak(b.dataset.buy)));
+  $$('[data-del]', grid).forEach(b => b.addEventListener('click', () => {
+    state.breakShop = state.breakShop.filter(x => x.id !== b.dataset.del);
+    renderBreakShop(); save();
+    $('#shopMsg').textContent = 'اتمسحت المكافأة.';
+  }));
+  $$('[data-editmin]', grid).forEach(inp => inp.addEventListener('change', () => {
+    const it = state.breakShop.find(x => x.id === inp.dataset.editmin);
+    if (it) { it.min = clamp(Number(inp.value) || it.min, 1, 180); renderBreakShop(); save(); }
+  }));
+  $$('[data-editprice]', grid).forEach(inp => inp.addEventListener('change', () => {
+    const it = state.breakShop.find(x => x.id === inp.dataset.editprice);
+    if (it) { it.price = clamp(Number(inp.value) || it.price, 1, 5000); renderBreakShop(); save(); }
+  }));
+
+  const banner = $('#loyaltyBanner');
+  if (loyaltyActive()) {
+    banner.classList.remove('hidden');
+    banner.innerHTML = '🎁 <b>خصم الولاء مفعّل:</b> رصيدك ' + Math.floor(state.coins) + ' كوين (120 أو أكتر)، فباقات البريك المتوسطة عليها خصم 15% تلقائي.';
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function renderCerts() {
+  const grid = $('#certGrid');
+  grid.innerHTML = CERTS.map(c => {
+    const open = state.unlocked.certs.includes(c.id);
+    const pct = clamp((state.earnedTotal / c.need) * 100, 0, 100);
+    return '<div class="cert' + (open ? '' : ' locked') + '">' +
+      '<div class="em">' + c.em + '</div>' +
+      '<div class="tt">' + esc(c.title) + '</div>' +
+      '<div class="ds">' + esc(c.desc) + '</div>' +
+      '<div class="badge ' + (open ? '' : 'muted') + '">' + (open ? 'مفتوحة ✅' : 'مقفولة') + '</div>' +
+      '<div class="bar small"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="note">' + Math.min(Math.floor(state.earnedTotal), c.need) + ' / ' + c.need + ' كوين</div>' +
+      (open ? '<button class="btn sm primary" data-cert="' + c.id + '">👁️ عرض / تحميل</button>' : '') +
+      '<div class="wm"><span class="badge ai">AI Generated - شهادة تجريبية للتحفيز فقط</span></div>' +
+      '</div>';
+  }).join('');
+  $$('[data-cert]', grid).forEach(b => b.addEventListener('click', () => openCert(b.dataset.cert)));
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+/* ============================================================
+   الشهادات: الرسم على Canvas + التحميل كصورة
+   العلامة المائية بتترسم جوه الصورة نفسها، مش HTML فوقها.
+   ============================================================ */
+let currentCert = null;
+
+function openCert(id) {
+  const c = CERTS.find(x => x.id === id);
+  if (!c || !state.unlocked.certs.includes(id)) return;
+  currentCert = c;
+  drawCert(c);
+  $('#certModal').classList.add('open');
+}
+
+function accentColors() {
+  const cs = getComputedStyle(document.documentElement);
+  return [cs.getPropertyValue('--accent').trim() || '#7c5cff', cs.getPropertyValue('--accent2').trim() || '#22d3ee'];
+}
+
+function drawCert(c) {
+  const cv = $('#certCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const [a1, a2] = accentColors();
+  ctx.clearRect(0, 0, W, H);
+
+  // خلفية متدرجة
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0b1020');
+  g.addColorStop(0.5, a1);
+  g.addColorStop(1, '#0b1020');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // طبقة تعتيم خفيفة عشان النص يبان
+  ctx.fillStyle = 'rgba(6,10,22,.55)';
+  ctx.fillRect(0, 0, W, H);
+
+  // إطار
+  ctx.strokeStyle = 'rgba(255,255,255,.35)';
+  ctx.lineWidth = 4;
+  roundRect(ctx, 26, 26, W - 52, H - 52, 26); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, 42, 42, W - 84, H - 84, 20); ctx.stroke();
+
+  // دوائر زينة
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = a2;
+  ctx.beginPath(); ctx.arc(W - 90, 90, 120, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(90, H - 70, 90, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // الإيموجي
+  ctx.font = '110px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+  ctx.fillText(c.em, W / 2, 150);
+
+  // العنوان
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 46px "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif';
+  ctx.fillText(c.title, W / 2, 255);
+
+  // الوصف
+  ctx.fillStyle = 'rgba(255,255,255,.86)';
+  ctx.font = '400 23px "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif';
+  wrapText(ctx, c.desc, W / 2, 305, W - 190, 34);
+
+  // شرط الفتح
+  ctx.fillStyle = 'rgba(255,255,255,.72)';
+  ctx.font = '700 20px "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif';
+  ctx.fillText('تُفتح عند ' + c.need + ' كوين', W / 2, 372);
+
+  // التاريخ
+  ctx.font = '400 18px "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  ctx.fillText('تاريخ الفتح: ' + new Date().toLocaleDateString('ar-EG'), W / 2, 408);
+
+  // العلامة المائية المائلة في نص الصورة
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(-Math.PI / 12);
+  ctx.globalAlpha = 0.20;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 64px "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif';
+  ctx.fillText('AI Generated / Demo', 0, 0);
+  ctx.restore();
+
+  // بادج العلامة المائية الثابت تحت
+  ctx.globalAlpha = 1;
+  const label = 'AI Generated - شهادة تجريبية للتحفيز فقط';
+  ctx.font = '700 19px "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif';
+  const tw = ctx.measureText(label).width;
+  const bw = tw + 46, bh = 44, bx = (W - bw) / 2, by = H - 96;
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  roundRect(ctx, bx, by, bw, bh, 22); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
+  roundRect(ctx, bx, by, bw, bh, 22); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(label, W / 2, by + bh / 2 + 1);
+
+  // شريط سفلي صغير
+  ctx.font = '400 15px "Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.fillText('شهادة وهمية للتحفيز فقط — مفيش أي علامة تجارية حقيقية', W / 2, H - 34);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, cx, y, maxW, lh) {
+  const words = String(text).split(' ');
+  let line = '', lines = [];
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => ctx.fillText(l, cx, y + i * lh));
+}
+
+function downloadCert() {
+  if (!currentCert) return;
+  const cv = $('#certCanvas');
+  cv.toBlob(blob => {
+    if (!blob) { toast('مش قادر أجهّز الصورة', 'bad'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'certificate-' + currentCert.id + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('⬇️ الشهادة اتحمّلت كصورة PNG', 'good');
+  }, 'image/png');
+}
+
+/* ============================================================
+   IndexedDB: تخزين ملفات الصوت وصورة الخلفية على الجهاز
+   ============================================================ */
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('idb-error'));
+  });
+}
+async function idbPut(key, blob) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put(blob, key);
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbGet(key) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(DB_STORE, 'readonly');
+    const r = tx.objectStore(DB_STORE).get(key);
+    r.onsuccess = () => res(r.result || null);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbClear() {
+  try {
+    const db = await idbOpen();
+    await new Promise((res) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).clear(); tx.oncomplete = res; tx.onerror = res; });
+  } catch (e) { /* مفيش داتابيز أصلًا */ }
+}
+function idbMsg(text, kind) {
+  const el = $('#idbMsg');
+  el.textContent = text || '';
+  el.style.color = kind === 'bad' ? 'var(--bad)' : (kind === 'warn' ? 'var(--warn)' : 'var(--muted)');
+}
+
+/* ============================================================
+   الموسيقى: مشغل محلي مقفول بالكوينز
+   ============================================================ */
+const audioEl = new Audio();
+audioEl.preload = 'auto';
+let currentTrackId = null;
+
+function maxTracks() { return state.unlocked.music === 'album' ? 5 : 1; }
+
+function buyMusic(kind) {
+  const price = kind === 'album' ? 50 : 30;
+  if (state.unlocked.music) { toast('التذكرة مفتوحة بالفعل', 'warn'); return; }
+  if (Math.floor(state.coins) < price) { toast('محتاج ' + (price - Math.floor(state.coins)) + ' كوين كمان 🪙', 'warn'); return; }
+  state.coins -= price;
+  state.unlocked.music = kind;
+  pushLog('unlock', 'تذكرة موسيقى ' + kind);
+  renderAll(); save(true);
+  toast('🎵 التذكرة اتفتحت — اختار ملف صوتي من جهازك', 'good');
+}
+
+async function addAudioFiles(files) {
+  if (!state.unlocked.music) { toast('المشغل مقفول — اشتري تذكرة الأول', 'warn'); return; }
+  const room = maxTracks() - state.tracks.length;
+  if (room <= 0) { toast('وصلت للحد الأقصى (' + maxTracks() + ' ملف). اشتري تذكرة ألبوم لو عايز أكتر.', 'warn'); return; }
+  const list = Array.from(files).slice(0, room);
+  for (const f of list) {
+    const id = 'trk_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+    try {
+      await idbPut(id, f);
+      state.tracks.push({ id, name: f.name, size: f.size });
+      idbMsg('الملف اتخزن على جهازك في IndexedDB.', 'ok');
+    } catch (e) {
+      idbOK = false;
+      idbMsg('⚠️ مش قادر أخزّن الملف على الجهاز (التخزين المحلي مش متاح أو المساحة مليانة). الملف هيفضل شغال في الجلسة دي بس، ولو قفلت الصفحة هتحتاج تختاره تاني.', 'bad');
+    }
+  }
+  renderMusic(); save();
+}
+
+async function playTrack(id) {
+  if (!state.unlocked.music) { toast('المشغل مقفول', 'warn'); return; }
+  const t = state.tracks.find(x => x.id === id);
+  if (!t) return;
+  try {
+    const blob = await idbGet(id);
+    if (!blob) {
+      idbMsg('⚠️ الملف "' + t.name + '" مش موجود في التخزين المحلي. اختار الملف تاني من جهازك.', 'warn');
+      toast('الملف مش متاح — اختاره تاني', 'warn');
+      return;
+    }
+    if (audioEl.src) URL.revokeObjectURL(audioEl.src);
+    audioEl.src = URL.createObjectURL(blob);
+    audioEl.volume = clamp(state.settings.volume / 100, 0, 1);
+    await audioEl.play();
+    currentTrackId = id;
+    renderMusic();
+  } catch (e) {
+    idbMsg('⚠️ مش قادر أشغّل الملف. جرّب تختاره تاني أو تتأكد إن المتصفح مش مانع التشغيل.', 'warn');
+  }
+}
+
+function musicPause() { if (!audioEl.paused) audioEl.pause(); renderMusic(); }
+function musicResume() {
+  if (!currentTrackId) return;
+  audioEl.play().catch(() => {
+    toast('المتصفح منع التشغيل التلقائي — اضغط تشغيل من تبويب الموسيقى', 'warn');
+  });
+  renderMusic();
+}
+function musicNext() {
+  if (state.tracks.length < 2) return;
+  const i = state.tracks.findIndex(t => t.id === currentTrackId);
+  const next = state.tracks[(i + 1) % state.tracks.length];
+  playTrack(next.id);
+}
+
+function renderMusic() {
+  const locked = !state.unlocked.music;
+  $('#musicLocked').classList.toggle('hidden', !locked);
+  $('#musicUnlocked').classList.toggle('hidden', locked);
+  if (locked) return;
+  $('#musicTicketBadge').textContent = state.unlocked.music === 'album' ? 'تذكرة ألبوم (5 ملفات)' : 'تذكرة أغنية واحدة';
+  const box = $('#trackList');
+  if (!state.tracks.length) {
+    box.innerHTML = '<p class="note">مفيش ملفات لسه — اختار ملف صوتي من جهازك فوق.</p>';
+  } else {
+    box.innerHTML = state.tracks.map(t =>
+      '<div class="trackrow' + (t.id === currentTrackId ? ' playing' : '') + '">' +
+      '<span>🎵</span><span class="tn">' + esc(t.name) + '</span>' +
+      '<button class="btn sm" data-play="' + t.id + '">▶</button>' +
+      '<button class="btn sm ghost" data-rm="' + t.id + '">✕</button>' +
+      '</div>').join('');
+    $$('[data-play]', box).forEach(b => b.addEventListener('click', () => playTrack(b.dataset.play)));
+    $$('[data-rm]', box).forEach(b => b.addEventListener('click', async () => {
+      state.tracks = state.tracks.filter(t => t.id !== b.dataset.rm);
+      if (currentTrackId === b.dataset.rm) { audioEl.pause(); currentTrackId = null; }
+      renderMusic(); save();
+    }));
+  }
+  $('#playBtn').disabled = !state.tracks.length;
+  $('#nextBtn').disabled = state.tracks.length < 2;
+  const cur = state.tracks.find(t => t.id === currentTrackId);
+  $('#nowPlaying').textContent = cur ? ('بيشتغل: ' + cur.name + (audioEl.paused ? ' (موقوف)' : '')) : 'مفيش ملف بيشتغل';
+}
+
+/* ============================================================
+   الخلفيات
+   ============================================================ */
+function svgScene(kind) {
+  let svg;
+  if (kind === 'mount') {
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200">' +
+      '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#0b1026"/><stop offset="55%" stop-color="#1b2a52"/><stop offset="100%" stop-color="#3d5a80"/>' +
+      '</linearGradient></defs><rect width="800" height="1200" fill="url(#s)"/>' +
+      '<circle cx="600" cy="220" r="70" fill="#f4f1de" opacity="0.9"/>' +
+      '<path d="M0 900 L180 700 L300 820 L430 640 L620 860 L800 740 L800 1200 L0 1200 Z" fill="#12203c"/>' +
+      '<path d="M0 1010 L160 880 L330 990 L520 850 L700 980 L800 920 L800 1200 L0 1200 Z" fill="#0b1526"/>' +
+      '</svg>';
+  } else {
+    let dots = '';
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 137) % 800, y = (i * 211) % 1200, r = (i % 3) + 0.8;
+      dots += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity="' + (0.25 + (i % 5) / 10) + '"/>';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200">' +
+      '<defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#05070f"/><stop offset="60%" stop-color="#141a3a"/><stop offset="100%" stop-color="#2a1b45"/>' +
+      '</linearGradient></defs><rect width="800" height="1200" fill="url(#n)"/>' + dots + '</svg>';
+  }
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+
+function applyBg() {
+  const layer = $('#bgLayer');
+  const id = state.settings.bg;
+  if (!id) { layer.style.backgroundImage = 'none'; layer.style.background = 'var(--bg)'; return; }
+  if (id === 'custom') {
+    idbGet('customBg').then(blob => {
+      if (blob) layer.style.backgroundImage = 'url("' + URL.createObjectURL(blob) + '")';
+      else { idbMsg('⚠️ صورة الخلفية المخصصة مش موجودة في التخزين — ارفعها تاني.', 'warn'); }
+    }).catch(() => {});
+    return;
+  }
+  const b = BGS.find(x => x.id === id);
+  if (!b) return;
+  if (b.css) { layer.style.backgroundImage = 'none'; layer.style.background = b.css; }
+  else { layer.style.background = '#05070f'; layer.style.backgroundImage = svgScene(b.svg); }
+}
+
+function applyDim() {
+  $('#dimLayer').style.opacity = String(clamp(state.settings.dim, 0, 85) / 100);
+  $('#dimRange').value = state.settings.dim;
+  $('#dimVal').textContent = state.settings.dim + '%';
+}
+
+function renderBg() {
+  const grid = $('#bgGrid');
+  const cards = BGS.map(b => {
+    const owned = state.unlocked.bgs.includes(b.id);
+    const active = state.settings.bg === b.id;
+    const style = b.css ? ('background:' + b.css) : ('background:#05070f;background-image:' + svgScene(b.svg) + ';background-size:cover');
+    return '<div class="swatch" data-bg="' + b.id + '" style="' + style + '">' +
+      (owned ? '' : '<span class="lk">🔒</span>') +
+      '<span>' + esc(b.name) + (owned ? '' : ' • ' + b.price + '🪙') + '</span>' +
+      (active ? '<span class="lk" style="left:auto;right:5px;background:rgba(0,0,0,.6)">✔</span>' : '') +
+      '</div>';
+  }).join('');
+  const custom = '<div class="swatch" data-custom="1" style="background:linear-gradient(145deg,#1f2937,#374151)">' +
+    (state.unlocked.customBg ? '<span class="lk">🖼️</span>' : '<span class="lk">🔒</span>') +
+    '<span>صورة من جهازك' + (state.unlocked.customBg ? '' : ' • 60🪙') + '</span></div>';
+  grid.innerHTML = cards + custom;
+
+  $$('[data-bg]', grid).forEach(el => el.addEventListener('click', () => {
+    const b = BGS.find(x => x.id === el.dataset.bg);
+    if (!state.unlocked.bgs.includes(b.id)) {
+      if (Math.floor(state.coins) < b.price) { toast('محتاج ' + (b.price - Math.floor(state.coins)) + ' كوين كمان 🪙', 'warn'); return; }
+      state.coins -= b.price;
+      state.unlocked.bgs.push(b.id);
+      toast('🖼️ الخلفية اتفتحت', 'good');
+    }
+    state.settings.bg = b.id;
+    applyBg(); renderAll(); save(true);
+  }));
+  $$('[data-custom]', grid).forEach(el => el.addEventListener('click', () => {
+    if (!state.unlocked.customBg) {
+      if (Math.floor(state.coins) < 60) { toast('محتاج ' + (60 - Math.floor(state.coins)) + ' كوين كمان 🪙', 'warn'); return; }
+      state.coins -= 60;
+      state.unlocked.customBg = true;
+      toast('🖼️ بطاقة الخلفية المخصصة اتفتحت — ارفع صورة', 'good');
+      renderAll(); save(true);
+      setTimeout(() => $('#bgFile').click(), 250);
+      return;
+    }
+    $('#bgFile').click();
+  }));
+}
+
+async function uploadCustomBg(file) {
+  if (!state.unlocked.customBg) return;
+  try {
+    await idbPut('customBg', file);
+    state.settings.bg = 'custom';
+    applyBg(); renderAll(); save(true);
+    idbMsg('الصورة اتخزنت على جهازك في IndexedDB.', 'ok');
+    toast('✅ الخلفية اتغيرت', 'good');
+  } catch (e) {
+    idbMsg('⚠️ مش قادر أخزّن الصورة على الجهاز. جرّب صورة أصغر أو استخدم متصفح بيسمح بالتخزين.', 'bad');
+  }
+}
+
+/* ============================================================
+   سبوتيفاي
+   ============================================================ */
+function buySpotify() {
+  if (state.unlocked.spotify) { toast('بطاقة سبوتيفاي مفتوحة بالفعل', 'warn'); return; }
+  if (Math.floor(state.coins) < 60) { toast('محتاج ' + (60 - Math.floor(state.coins)) + ' كوين كمان 🪙', 'warn'); return; }
+  state.coins -= 60;
+  state.unlocked.spotify = true;
+  pushLog('unlock', 'بطاقة سبوتيفاي');
+  renderAll(); save(true);
+  toast('🎧 بطاقة سبوتيفاي اتفتحت', 'good');
+}
+
+/* تحويل الرابط أو الـ URI لرابط Embed */
+function parseSpotify(input) {
+  const s = String(input || '').trim();
+  if (!s) return null;
+  let m = s.match(/spotify:(track|album|playlist|artist|episode)[:\/]([A-Za-z0-9]+)/);
+  if (m) return { type: m[1], id: m[2] };
+  m = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode)\/([A-Za-z0-9]+)/);
+  if (m) return { type: m[1], id: m[2] };
+  return null;
+}
+
+function loadSpotifyEmbed() {
+  if (!state.unlocked.spotify) { toast('بطاقة سبوتيفاي مقفولة', 'warn'); return; }
+  const parsed = parseSpotify($('#spLink').value);
+  if (!parsed) { toast('الرابط مش صحيح — حط رابط أو URI من سبوتيفاي', 'bad'); return; }
+  const h = (parsed.type === 'track' || parsed.type === 'episode') ? 152 : 380;
+  const wrap = $('#spEmbedWrap');
+  wrap.innerHTML = '';
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('title', 'Spotify Embed');
+  iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+  iframe.setAttribute('loading', 'lazy');
+  iframe.height = String(h);
+  iframe.src = 'https://open.spotify.com/embed/' + parsed.type + '/' + parsed.id + '?utm_source=generator';
+  wrap.appendChild(iframe);
+  state.spotify.link = $('#spLink').value.trim();
+  save();
+  toast('🎧 المشغل اتحمّل — محتاج نت عشان يشتغل', 'good');
+}
+
+function renderSpotify() {
+  const locked = !state.unlocked.spotify;
+  $('#spLocked').classList.toggle('hidden', !locked);
+  $('#spUnlocked').classList.toggle('hidden', locked);
+  if (!locked && state.spotify.link) $('#spLink').value = state.spotify.link;
+}
+
+/* ============================================================
+   الرسم البياني الأسبوعي (SVG فقط)
+   ============================================================ */
+function renderChart() {
+  const now = new Date();
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const k = dayKey(d);
+    const h = state.history[k] || { f: 0, b: 0 };
+    days.push({ k, d, f: Math.round(h.f || 0), b: Math.round(h.b || 0) });
+  }
+  const maxV = Math.max(30, ...days.map(x => Math.max(x.f, x.b)));
+  const top = Math.ceil(maxV / 30) * 30;
+  const W = 340, H = 176, padL = 30, padB = 24, padT = 12;
+  const plotW = W - padL - 10, plotH = H - padB - padT;
+  const bw = 11, gap = 5, slot = plotW / 7;
+
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="مقارنة أسبوعية بين دقايق المذاكرة والبريك">';
+  for (let g = 0; g <= 2; g++) {
+    const y = padT + plotH * (g / 2);
+    s += '<line x1="' + padL + '" x2="' + (W - 8) + '" y1="' + y + '" y2="' + y + '" stroke="rgba(150,160,190,.22)" stroke-width="1"/>';
+    s += '<text x="' + (padL - 6) + '" y="' + (y + 3.5) + '" font-size="8" fill="rgba(160,170,200,.85)" text-anchor="end">' + Math.round(top * (1 - g / 2)) + '</text>';
+  }
+  days.forEach((d, i) => {
+    const cx = padL + slot * i + slot / 2;
+    const xf = cx - bw - gap / 2, xb = cx + gap / 2;
+    const hf = plotH * clamp(d.f / top, 0, 1);
+    const hb = plotH * clamp(d.b / top, 0, 1);
+    s += '<rect x="' + xf + '" y="' + (padT + plotH - hf) + '" width="' + bw + '" height="' + Math.max(hf, d.f > 0 ? 2 : 0) + '" rx="3.5" fill="#7c5cff"/>';
+    s += '<rect x="' + xb + '" y="' + (padT + plotH - hb) + '" width="' + bw + '" height="' + Math.max(hb, d.b > 0 ? 2 : 0) + '" rx="3.5" fill="#22d3ee"/>';
+    if (d.f > 0) s += '<text x="' + (xf + bw / 2) + '" y="' + (padT + plotH - hf - 4) + '" font-size="7.5" fill="rgba(200,205,230,.95)" text-anchor="middle">' + d.f + '</text>';
+    if (d.b > 0) s += '<text x="' + (xb + bw / 2) + '" y="' + (padT + plotH - hb - 4) + '" font-size="7.5" fill="rgba(200,205,230,.95)" text-anchor="middle">' + d.b + '</text>';
+    s += '<text x="' + cx + '" y="' + (H - 8) + '" font-size="8.5" fill="rgba(170,180,210,.9)" text-anchor="middle">' + DAY_SHORT[d.d.getDay()] + '</text>';
+  });
+  s += '</svg>';
+  const tf = days.reduce((a, x) => a + x.f, 0), tb = days.reduce((a, x) => a + x.b, 0);
+  $('#chartWrap').innerHTML = s;
+  $('#chartWrap').insertAdjacentHTML('beforeend',
+    '<div class="note" style="text-align:center;margin:4px 0 6px">إجمالي الأسبوع: ' + tf + ' دقيقة مذاكرة • ' + tb + ' دقيقة بريك</div>');
+}
+
+/* ---------- إحصاءات وإعدادات ---------- */
+function renderStats() {
+  $('#stTotal').textContent = nf(state.totalFocusMin);
+  $('#stSessions').textContent = nf(state.sessions);
+  $('#stBest').textContent = nf(state.bestStreak);
+  $('#stEarned').textContent = nf(state.earnedTotal);
+  $('#stTax').textContent = nf(state.tax.coins);
+  $('#stLevel').textContent = nf(levelOf(state.totalFocusMin));
+  $('#goalMinInput').value = state.dailyGoalMin;
+  const today = state.today.date === dayKey() ? state.today.focusMin : 0;
+  $('#dailyGoalNote').textContent = 'النهارده: ' + Math.round(today) + ' / ' + state.dailyGoalMin + ' دقيقة' +
+    (state.today.gemsAwarded ? ' • 💎 خدت جوهرة النهارده' : '');
+  renderChart();
+  renderThemeGrid();
+  renderToneGrid();
+}
+
+function renderThemeGrid() {
+  const grid = $('#themeGrid');
+  grid.innerHTML = THEMES.map(t => {
+    const owned = state.unlocked.themes.includes(t.id);
+    const active = state.settings.accent === t.id;
+    return '<div class="item">' +
+      '<div class="em" style="width:100%;height:26px;border-radius:8px;background:linear-gradient(135deg,' + t.c1 + ',' + t.c2 + ')"></div>' +
+      '<div class="nm">' + t.name + '</div>' +
+      '<div class="meta">' + (owned ? (active ? 'مفعّل ✔' : 'مفتوح') : ('💎 ' + t.cost)) + '</div>' +
+      (owned
+        ? '<button class="btn sm' + (active ? ' good' : '') + '" data-theme="' + t.id + '"' + (active ? ' disabled' : '') + '>' + (active ? 'شغال' : 'تفعيل') + '</button>'
+        : '<button class="btn sm" data-buytheme="' + t.id + '">فتح بالجواهر</button>') +
+      '</div>';
+  }).join('');
+  $$('[data-theme]', grid).forEach(b => b.addEventListener('click', () => setAccent(b.dataset.theme)));
+  $$('[data-buytheme]', grid).forEach(b => b.addEventListener('click', () => buyTheme(b.dataset.buytheme)));
+}
+
+function renderToneGrid() {
+  const grid = $('#toneGrid');
+  grid.innerHTML = TONES.map(t => {
+    const owned = state.unlocked.tones.includes(t.id);
+    const active = state.settings.tone === t.id;
+    return '<div class="item">' +
+      '<div class="em">🔔</div>' +
+      '<div class="nm">' + t.name + '</div>' +
+      '<div class="meta">' + (owned ? (active ? 'مفعّلة ✔' : 'مفتوحة') : ('💎 ' + t.cost)) + '</div>' +
+      (owned
+        ? '<button class="btn sm' + (active ? ' good' : '') + '" data-tone="' + t.id + '">' + (active ? 'شغالة' : 'تفعيل') + '</button>'
+        : '<button class="btn sm" data-buytone="' + t.id + '">فتح بالجواهر</button>') +
+      '</div>';
+  }).join('');
+  $$('[data-tone]', grid).forEach(b => b.addEventListener('click', () => { state.settings.tone = b.dataset.tone; playAlert('test'); renderAll(); save(true); }));
+  $$('[data-buytone]', grid).forEach(b => b.addEventListener('click', () => buyTone(b.dataset.buytone)));
+}
+
+function setAccent(id) {
+  state.settings.accent = id;
+  document.documentElement.setAttribute('data-accent', id);
+  renderAll(); save(true);
+  toast('🎨 الثيم اتغيّر', 'good');
+}
+function buyTheme(id) {
+  const t = THEMES.find(x => x.id === id);
+  if (state.unlocked.themes.includes(id)) { setAccent(id); return; }
+  if (state.gems < t.cost) { toast('محتاج ' + (t.cost - state.gems) + ' جوهرة كمان 💎', 'warn'); return; }
+  state.gems -= t.cost;
+  state.unlocked.themes.push(id);
+  setAccent(id);
+}
+function buyTone(id) {
+  const t = TONES.find(x => x.id === id);
+  if (state.unlocked.tones.includes(id)) { state.settings.tone = id; renderAll(); save(true); return; }
+  if (state.gems < t.cost) { toast('محتاج ' + (t.cost - state.gems) + ' جوهرة كمان 💎', 'warn'); return; }
+  state.gems -= t.cost;
+  state.unlocked.tones.push(id);
+  state.settings.tone = id;
+  playAlert('test');
+  renderAll(); save(true);
+  toast('🔔 النغمة اتفتحت', 'good');
+}
+
+/* ============================================================
+   النسخ الاحتياطي والتصدير/الاستيراد/إعادة التعيين
+   ============================================================ */
+function exportBackup() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'study-timer-backup-' + dayKey() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  $('#backupMsg').textContent = 'اتصدّرت نسخة JSON. ملاحظة: الملفات الصوتية وصورة الخلفية نفسها مش بتتصدّر (محتاجة تختارها تاني)، لكن الرصيد والفتحات والشهادات كلها موجودة.';
+  toast('⬇️ النسخة الاحتياطية اتصدّرت', 'good');
+}
+
+async function importBackup(file) {
+  try {
+    const text = await file.text();
+    const obj = JSON.parse(text);
+    if (!obj || typeof obj !== 'object') throw new Error('bad');
+    state = deepMerge(defaultState(), obj);
+    if (state.today.date !== dayKey()) state.today = { date: dayKey(), focusMin: 0, gemsAwarded: false };
+    applyTheme();
+    applyBg(); applyDim();
+    renderAll(); save(true);
+    $('#backupMsg').textContent = 'تم استيراد النسخة الاحتياطية بنجاح.';
+    toast('✅ النسخة اتستوردت', 'good');
+  } catch (e) {
+    $('#backupMsg').textContent = 'الملف مش نسخة احتياطية صحيحة.';
+    toast('الملف مش صالح', 'bad');
+  }
+}
+
+async function resetAll() {
+  if (!confirm('متأكد؟ كل الرصيد والشهادات والفتحات هتتمسح.')) return;
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  await idbClear();
+  state = defaultState();
+  applyTheme(); applyBg(); applyDim();
+  renderAll(); save(true);
+  toast('🗑️ كل حاجة رجعت من الأول', 'good');
+}
+
+/* ============================================================
+   الثيم والتبويبات
+   ============================================================ */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  document.documentElement.setAttribute('data-accent', state.settings.accent || 'violet');
+}
+
+function switchTab(name) {
+  $$('.pane').forEach(p => p.classList.toggle('hidden', p.id !== 'pane-' + name));
+  $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'breaks') renderBreakShop();
+  if (name === 'certs') renderCerts();
+  if (name === 'music') { renderMusic(); renderBg(); }
+  if (name === 'spotify') renderSpotify();
+  if (name === 'stats') renderStats();
+}
+
+function renderAll() {
+  renderHeader(); renderTimer(); renderBreakShop(); renderCerts();
+  renderMusic(); renderBg(); renderSpotify(); renderStats();
+  $('#taxToggle').checked = !!state.settings.taxOn;
+  applyDim();
+}
+
+/* ============================================================
+   ربط الأزرار والأحداث
+   ============================================================ */
+function addReward() {
+  const name = ($('#newName').value || '').trim();
+  const min = Number($('#newMin').value);
+  const price = Number($('#newPrice').value);
+  const msg = $('#shopMsg');
+  if (!name) { msg.textContent = 'اكتب اسم المكافأة الأول.'; return; }
+  if (!min || min < 1 || min > 180) { msg.textContent = 'الدقايق لازم تكون بين 1 و180.'; return; }
+  if (!price || price < 1 || price > 5000) { msg.textContent = 'السعر لازم يكون بين 1 و5000 كوين.'; return; }
+  state.breakShop.push({ id: 'b' + Date.now(), name, em: '🎁', min: Math.round(min), price: Math.round(price), tier: 'custom' });
+  $('#newName').value = ''; $('#newMin').value = ''; $('#newPrice').value = '';
+  msg.textContent = 'اتضافت المكافأة ✅';
+  renderBreakShop(); save(true);
+}
+
+function wire() {
+  /* الهيدر */
+  $('#themeBtn').addEventListener('click', () => {
+    state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(); renderHeader(); save(true);
+  });
+
+  /* أوضاع المؤقت */
+  $$('.modes button').forEach(b => b.addEventListener('click', () => {
+    if (T.running && !T.paused) { toast('أوقف الجلسة الحالية الأول', 'warn'); return; }
+    if (b.dataset.mode === 'break' && !state.pendingBreak) { toast('البريك المدفوع بيتشترى من المتجر 🛒', 'warn'); return; }
+    setMode(b.dataset.mode);
+  }));
+
+  /* التحكم */
+  $('#startBtn').addEventListener('click', startTimer);
+  $('#pauseBtn').addEventListener('click', () => { if (T.paused) startTimer(); else pauseTimer(); });
+  $('#resetBtn').addEventListener('click', () => resetTimer(false));
+  $$('.durrow .pill').forEach(p => p.addEventListener('click', () => setDuration(Number(p.dataset.min))));
+  $('#applyCustom').addEventListener('click', () => {
+    const v = Number($('#customMin').value);
+    if (!v || v < 1 || v > 180) { toast('اكتب مدة بين 1 و180 دقيقة', 'warn'); return; }
+    setDuration(v);
+    toast('⏱️ المدة بقت ' + Math.round(v) + ' دقيقة');
+  });
+
+  /* البريك */
+  $('#confirmBreakBtn').addEventListener('click', confirmBreak);
+  $('#prepSelect').addEventListener('change', e => { state.settings.prep = Number(e.target.value); save(); });
+  $('#vaultBtn').addEventListener('click', redeemVault);
+  $('#taxToggle').addEventListener('change', e => {
+    state.settings.taxOn = e.target.checked; save();
+    toast(state.settings.taxOn ? 'ضريبة التسويف مفعّلة' : 'ضريبة التسويف متوقفة', 'warn');
+  });
+
+  /* تعديل المتجر */
+  $('#editShopBtn').addEventListener('click', () => {
+    editShop = !editShop;
+    $('#shopEditor').classList.toggle('hidden', !editShop);
+    $('#editShopBtn').textContent = editShop ? '✔ خلصت التعديل' : '✏️ وضع التعديل';
+    renderBreakShop();
+  });
+  $('#addRewardBtn').addEventListener('click', addReward);
+
+  /* الموسيقى */
+  $('#buySong30').addEventListener('click', () => buyMusic('single'));
+  $('#buyAlbum50').addEventListener('click', () => buyMusic('album'));
+  $('#audioInput').addEventListener('change', async e => {
+    await addAudioFiles(e.target.files);
+    e.target.value = '';
+  });
+  $('#playBtn').addEventListener('click', () => {
+    if (!state.tracks.length) return;
+    if (currentTrackId && !audioEl.paused) { audioEl.pause(); renderMusic(); return; }
+    const id = currentTrackId || state.tracks[0].id;
+    if (currentTrackId && audioEl.src) { audioEl.play().catch(() => playTrack(id)); }
+    else playTrack(id);
+  });
+  $('#nextBtn').addEventListener('click', musicNext);
+  $('#volRange').addEventListener('input', e => {
+    state.settings.volume = Number(e.target.value);
+    audioEl.volume = clamp(state.settings.volume / 100, 0, 1);
+    save();
+  });
+
+  /* الخلفيات */
+  $('#bgFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) await uploadCustomBg(f);
+    e.target.value = '';
+  });
+  $('#dimRange').addEventListener('input', e => {
+    state.settings.dim = Number(e.target.value);
+    applyDim(); save();
+  });
+
+  /* سبوتيفاي */
+  $('#spBuyBtn').addEventListener('click', buySpotify);
+  $('#spLoadBtn').addEventListener('click', loadSpotifyEmbed);
+  $('#spLink').addEventListener('keydown', e => { if (e.key === 'Enter') loadSpotifyEmbed(); });
+
+  /* النسخ الاحتياطي */
+  $('#exportBtn').addEventListener('click', exportBackup);
+  $('#importFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) await importBackup(f);
+    e.target.value = '';
+  });
+  $('#resetBtn').addEventListener('click', resetAll);
+  $('#goalMinSave').addEventListener('click', () => {
+    const v = Number($('#goalMinInput').value);
+    if (!v || v < 10 || v > 600) { toast('الهدف بين 10 و600 دقيقة', 'warn'); return; }
+    state.dailyGoalMin = Math.round(v);
+    if (state.today.date === dayKey() && state.today.focusMin < state.dailyGoalMin) state.today.gemsAwarded = false;
+    renderStats(); save(true);
+    toast('🎯 هدف اليوم بقى ' + state.dailyGoalMin + ' دقيقة');
+  });
+
+  /* الشهادات */
+  $('#closeCert').addEventListener('click', () => $('#certModal').classList.remove('open'));
+  $('#certModal').addEventListener('click', e => { if (e.target.id === 'certModal') $('#certModal').classList.remove('open'); });
+  $('#dlCertBtn').addEventListener('click', downloadCert);
+
+  /* التنقل */
+  $$('nav.tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* الصوت */
+  audioEl.volume = clamp(state.settings.volume / 100, 0, 1);
+  audioEl.addEventListener('ended', musicNext);
+  audioEl.addEventListener('play', renderMusic);
+  audioEl.addEventListener('pause', renderMusic);
+
+  /* حفظ قبل الخروج */
+  window.addEventListener('beforeunload', () => save(true));
+}
+
+/* ============================================================
+   التشغيل الأول
+   ============================================================ */
+function init() {
+  loadState();
+  applyTheme();
+  applyBg();
+  applyDim();
+
+  // استرجاع الإعدادات في الواجهة
+  $('#prepSelect').value = String(state.settings.prep ?? 10);
+  $('#volRange').value = String(state.settings.volume ?? 70);
+  $('#dimRange').value = String(state.settings.dim ?? 45);
+  $('#taxToggle').checked = !!state.settings.taxOn;
+
+  // المدة الافتراضية 25 دقيقة
+  T.dur = 25 * 60;
+
+  wire();
+  wireAccount();  // بيربط أزرار الحساب بس — فايربيز مش بيتحمّل غير لما تفتح الشاشة
+  renderAll();
+  save(true);   // نحفظ الحالة الافتراضية من أول تشغيل
+
+  // حلقة التحديث
+  setInterval(tick, 250);
+
+  // تنبيه لو فيه بريك جاهز من جلسة سابقة
+  if (state.pendingBreak) toast('عندك بريك جاهز من قبل — أكّد عشان يبدأ', 'warn');
+
+  // التحقق من وجود الملفات الصوتية في IndexedDB
+  if (state.tracks.length) {
+    idbGet(state.tracks[0].id)
+      .then(b => { if (!b) idbMsg('⚠️ فيه ملفات محفوظة من قبل بس مش موجودة في التخزين المحلي — اختارها تاني من جهازك.', 'warn'); })
+      .catch(() => idbMsg('⚠️ التخزين المحلي (IndexedDB) مش متاح في المتصفح ده — الملفات مش هتتحفظ.', 'bad'));
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+/* ============================================================
+   الحساب والمزامنة السحابية (Firebase Auth + Firestore)
+   ------------------------------------------------------------
+   كل حاجة هنا بتتحمّل بس أول مرة تفتح شاشة الحساب، عشان التطبيق
+   يفضل شغال أوفلاين تمامًا ومن غير أي طلب شبكة قبل كده.
+   البيانات بتتزامن على مستند واحد: users/{uid}
+   الملفات (الموسيقى والخلفيات) بتفضل على الجهاز في IndexedDB.
+   ============================================================ */
+
+/* إعدادات مشروع فايربيز بتاع أحمد */
+var FB_CFG = {
+  apiKey: "AIzaSyC86jnPIc_C2pgjk0Ynbis-CtghjKMFoJ0",
+  authDomain: "study-time-96086.firebaseapp.com",
+  projectId: "study-time-96086",
+  storageBucket: "study-time-96086.firebasestorage.app",
+  messagingSenderId: "431072610365",
+  appId: "1:431072610365:web:fd794bd500461e218a0254"
+};
+var FB_VER  = '11.10.0';
+var FB_BASE = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
+
+var FB = null;              // { app, auth, db, authM, fsM }
+var fbUser = null;          // المستخدم الحالي أو null
+var fbLoadPromise = null;   // تحميل واحد بس حتى لو اتضغط مرتين
+var acctBusy = false;       // فيه عملية جارية (دخول/تسجيل/مزامنة)
+var acctMsgText = '';
+var acctMsgKind = '';
+var syncTimer = null;       // مؤقت الرفع المؤجل
+var syncDirty = false;      // فيه تغييرات لسه ما اترفعتش
+var lastPushAt = 0;         // آخر رفع ناجح
+var lastSyncAt = 0;         // آخر مزامنة (رفع أو سحب)
+var pushFail = 0;
+var PUSH_GAP_MS = 12000;    // أقل مدة بين رفعتين (تخفيف الكتابة على فايربيز)
+
+/* رسائل أخطاء فايربيز بالعربي */
+var AUTH_ERR_AR = {
+  'auth/invalid-email': 'الإيميل مش مظبوط.',
+  'auth/user-not-found': 'مفيش حساب بالإيميل ده.',
+  'auth/wrong-password': 'كلمة السر غلط.',
+  'auth/invalid-credential': 'الإيميل أو كلمة السر غلط.',
+  'auth/invalid-login-credentials': 'الإيميل أو كلمة السر غلط.',
+  'auth/missing-password': 'اكتب كلمة السر.',
+  'auth/email-already-in-use': 'الإيميل ده معمول بيه حساب قبل كده — جرب تسجيل الدخول.',
+  'auth/weak-password': 'كلمة السر ضعيفة — 6 حروف أو أرقام على الأقل.',
+  'auth/too-many-requests': 'محاولات كتير — استنى شوية وجرب تاني.',
+  'auth/network-request-failed': 'مفيش نت. اتأكد من الاتصال وجرب تاني.',
+  'auth/operation-not-allowed': 'تسجيل الدخول بالإيميل مش مفعّل في المشروع.',
+  'auth/user-disabled': 'الحساب ده متوقف.',
+  'auth/requires-recent-login': 'سجّل الدخول تاني عشان العملية دي.'
+};
+
+function fbErr(e) {
+  var code = (e && e.code) ? String(e.code) : '';
+  if (AUTH_ERR_AR[code]) return AUTH_ERR_AR[code];
+  var m = (e && e.message) ? String(e.message) : String(e || '');
+  if (/permission-denied/i.test(m)) return 'الصلاحيات مش سامحة بالكتابة في قاعدة البيانات (Firestore rules).';
+  if (/quota/i.test(m)) return 'وصلنا لحد الاستخدام المجاني مؤقتًا — جرب بعد شوية.';
+  if (/unavailable|offline|network|failed to fetch|load failed/i.test(m)) return 'مفيش اتصال بالسيرفر دلوقتي.';
+  if (/auth\//.test(m)) return 'مشكلة في الحساب: ' + m.replace(/^Firebase:\s*/i, '').slice(0, 120);
+  return 'حصلت مشكلة: ' + m.replace(/^Firebase:\s*/i, '').slice(0, 140);
+}
+
+/* ---------- تحميل SDK (بيتنده أول مرة بس) ---------- */
+function loadFirebase() {
+  if (FB) return Promise.resolve(FB);
+  if (fbLoadPromise) return fbLoadPromise;
+  fbLoadPromise = (async function () {
+    const mods = await Promise.all([
+      import(FB_BASE + 'firebase-app.js'),
+      import(FB_BASE + 'firebase-auth.js'),
+      import(FB_BASE + 'firebase-firestore.js')
+    ]);
+    const appM = mods[0], authM = mods[1], fsM = mods[2];
+    const app = appM.initializeApp(FB_CFG);
+    const auth = authM.getAuth(app);
+    let db;
+    try {
+      db = fsM.initializeFirestore(app, {
+        localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentSingleTabManager({}) })
+      });
+    } catch (e) {
+      db = fsM.getFirestore(app);
+    }
+    FB = { app: app, auth: auth, db: db, authM: authM, fsM: fsM };
+    authM.onAuthStateChanged(auth, function (u) { onAuthChanged(u); });
+    return FB;
+  })();
+  fbLoadPromise.catch(function () { fbLoadPromise = null; });
+  return fbLoadPromise;
+}
+
+async function ensureFirebase() {
+  if (FB) return FB;
+  setAcctMsg('بيتم تحميل خدمة الحساب…', '');
+  try {
+    const F = await loadFirebase();
+    if (acctMsgText === 'بيتم تحميل خدمة الحساب…') setAcctMsg('', '');
+    return F;
+  } catch (e) {
+    setAcctMsg('تعذر تحميل خدمة الحساب (يمكن مفيش نت). التطبيق شغال عادي على جهازك، وجرب تاني لما النت يرجع.', 'bad');
+    throw e;
+  }
+}
+
+/* ---------- حالة تسجيل الدخول ---------- */
+function onAuthChanged(u) {
+  var prev = fbUser ? fbUser.uid : null;
+  fbUser = u || null;
+  paintAccountBtn();
+  if (fbUser && fbUser.uid !== prev) {
+    pullAndMerge();
+  } else if (!fbUser) {
+    stopSync();
+    lastSyncAt = 0;
+  }
+  renderAccount();
+}
+
+/* ---------- دمج البيانات (المحلي + السحابة) ---------- */
+function uniqArr(a) { return Array.from(new Set(a)); }
+
+function mergeStates(local, remote) {
+  const a = deepMerge(defaultState(), local || {});
+  const b = deepMerge(defaultState(), remote || {});
+  const out = deepMerge(defaultState(), a);   // المحلي هو الأساس
+
+  // الأرقام: بناخد الأكبر عشان ما نضيّعش رصيد
+  ['coins', 'earnedTotal', 'gems', 'sessions', 'totalFocusMin', 'bestStreak', 'streak', 'vault']
+    .forEach(function (k) { out[k] = Math.max(Number(a[k]) || 0, Number(b[k]) || 0); });
+  out.tax = {
+    coins:  Math.max(Number(a.tax.coins) || 0,  Number(b.tax.coins) || 0),
+    events: Math.max(Number(a.tax.events) || 0, Number(b.tax.events) || 0)
+  };
+
+  // عدّاد اليوم: لو نفس اليوم ناخد الأكبر، ولو مختلف ناخد الأحدث
+  if (a.today.date === b.today.date) {
+    out.today = {
+      date: a.today.date,
+      focusMin: Math.max(Number(a.today.focusMin) || 0, Number(b.today.focusMin) || 0),
+      gemsAwarded: !!(a.today.gemsAwarded || b.today.gemsAwarded)
+    };
+  } else {
+    out.today = (String(b.today.date || '') > String(a.today.date || '')) ? b.today : a.today;
+  }
+
+  // الفتوحات: اتحاد الجهازين
+  const U = out.unlocked;
+  U.certs  = uniqArr([].concat(a.unlocked.certs || [], b.unlocked.certs || []));
+  U.bgs    = uniqArr([].concat(a.unlocked.bgs || [],   b.unlocked.bgs || []));
+  U.themes = uniqArr(['violet'].concat(a.unlocked.themes || [], b.unlocked.themes || []));
+  U.tones  = uniqArr(['soft'].concat(a.unlocked.tones || [],    b.unlocked.tones || []));
+  const rank = function (m) { return m === 'album' ? 2 : (m === 'single' ? 1 : 0); };
+  U.music = rank(a.unlocked.music) >= rank(b.unlocked.music) ? a.unlocked.music : b.unlocked.music;
+  U.customBg = !!(a.unlocked.customBg || b.unlocked.customBg);
+  U.spotify  = !!(a.unlocked.spotify || b.unlocked.spotify);
+
+  // سجل الجلسات: اتحاد الأيام، والأكبر لكل يوم
+  const hist = {};
+  const keys = uniqArr(Object.keys(a.history || {}).concat(Object.keys(b.history || {})));
+  keys.forEach(function (k) {
+    const x = (a.history && a.history[k]) || {};
+    const y = (b.history && b.history[k]) || {};
+    hist[k] = { f: Math.max(Number(x.f) || 0, Number(y.f) || 0), b: Math.max(Number(x.b) || 0, Number(y.b) || 0) };
+  });
+  out.history = hist;
+
+  // متجر البريك: المحلي بيكسب في التكرار، والسحابة تضيف الجديد
+  const shop = (a.breakShop || []).map(function (x) { return Object.assign({}, x); });
+  const have = {};
+  shop.forEach(function (x) { have[x.id] = 1; });
+  (b.breakShop || []).forEach(function (x) { if (!have[x.id]) { shop.push(Object.assign({}, x)); have[x.id] = 1; } });
+  out.breakShop = shop;
+
+  // سجل الأحداث: اتحاد بدون تكرار، الأحدث الأول
+  const seen = {};
+  const logAll = [].concat(a.log || [], b.log || []);
+  logAll.sort(function (p, q) { return (q.t || 0) - (p.t || 0); });
+  out.log = [];
+  logAll.forEach(function (it) {
+    const k = (it && it.t) + '|' + (it && it.type) + '|' + (it && it.text);
+    if (seen[k]) return;
+    seen[k] = 1;
+    if (out.log.length < 120) out.log.push(it);
+  });
+
+  // سبوتيفاي: نكمّل الناقص
+  out.spotify = {
+    link: a.spotify.link || b.spotify.link || '',
+    clientId: a.spotify.clientId || b.spotify.clientId || ''
+  };
+
+  // الإعدادات وإعدادات الجهاز والملفات: بتفضل محلية
+  out.settings = deepMerge(defaultState().settings, a.settings || {});
+  out.tracks = a.tracks || [];
+  out.pendingBreak = a.pendingBreak || null;
+  out.v = 1;
+  return out;
+}
+
+/* ---------- قراءة وكتابة مستند المستخدم ---------- */
+function stateDoc() {
+  const s = JSON.parse(JSON.stringify(state));
+  delete s.tracks;               // الملفات نفسها على الجهاز، مش بتترفع
+  s.schema = 1;
+  s.app = 'study-timer';
+  s.updatedAt = Date.now();
+  return s;
+}
+
+async function pullAndMerge() {
+  if (!FB || !fbUser) return;
+  const fsM = FB.fsM;
+  acctBusy = true;
+  renderAccount();
+  try {
+    const ref = fsM.doc(FB.db, 'users', fbUser.uid);
+    const snap = await fsM.getDoc(ref);
+    if (snap.exists()) {
+      state = mergeStates(state, snap.data() || {});
+      applyTheme(); applyBg(); applyDim();
+      renderAll();
+      save(true);
+      setAcctMsg('اتدمجت بياناتك من السحابة ✅', 'good');
+    } else {
+      await pushState(true);
+      setAcctMsg('الحساب اتعمل، وبدأنا نزامن بياناتك ✅', 'good');
+    }
+    lastSyncAt = Date.now();
+    pushFail = 0;
+  } catch (e) {
+    setAcctMsg('مش قادر أجيب بياناتك من السحابة: ' + fbErr(e), 'bad');
+  } finally {
+    acctBusy = false;
+    renderAccount();
+  }
+}
+
+async function pushState(force) {
+  if (!FB || !fbUser) return;
+  if (!force && !syncDirty) return;
+  const fsM = FB.fsM;
+  syncDirty = false;
+  try {
+    await fsM.setDoc(fsM.doc(FB.db, 'users', fbUser.uid), stateDoc());
+    lastPushAt = Date.now();
+    lastSyncAt = Date.now();
+    pushFail = 0;
+    if (isAccountOpen()) renderAccount();
+  } catch (e) {
+    syncDirty = true;
+    pushFail++;
+    if (pushFail <= 3) setAcctMsg('المزامنة فشلت: ' + fbErr(e), 'bad');
+    // نحاول تاني بعد شوية
+    if (!syncTimer) syncTimer = setTimeout(function () { syncTimer = null; pushState(false); }, 30000);
+  }
+}
+
+/* بيتنده من save() في كل تغيير — بجدول رفع مؤجل */
+function cloudTouch() {
+  if (!FB || !fbUser) return;
+  syncDirty = true;
+  if (syncTimer) return;
+  const wait = Math.max(2500, PUSH_GAP_MS - (Date.now() - lastPushAt));
+  syncTimer = setTimeout(function () { syncTimer = null; pushState(false); }, wait);
+}
+
+function stopSync() {
+  if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+  syncDirty = false;
+}
+
+/* ---------- الواجهة ---------- */
+function isAccountOpen() {
+  const p = $('#pane-account');
+  return !!(p && !p.classList.contains('hidden'));
+}
+
+function setAcctMsg(text, kind) {
+  acctMsgText = text || '';
+  acctMsgKind = kind || '';
+  renderAccount();
+}
+
+function setAcctBusy(b) {
+  acctBusy = b;
+  ['#acctSignIn', '#acctSignUp', '#acctReset', '#acctSignOut', '#acctSyncNow'].forEach(function (sel) {
+    const el = $(sel);
+    if (el) el.disabled = !!b;
+  });
+}
+
+function clockHM(ts) {
+  try {
+    return new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+
+function paintAccountBtn() {
+  const b = $('#accountBtn');
+  if (!b) return;
+  b.classList.toggle('signed', !!fbUser);
+  b.title = fbUser ? ('حسابي: ' + (fbUser.email || '')) : 'حسابي';
+}
+
+function renderAccount() {
+  const pane = $('#pane-account');
+  if (!pane) return;
+  const signed = !!fbUser;
+  const out = $('#acctSignedOut'), inn = $('#acctSignedIn');
+  if (out) out.classList.toggle('hidden', signed);
+  if (inn) inn.classList.toggle('hidden', !signed);
+
+  const pill = $('#acctStatus');
+  if (pill) {
+    let cls = '', txt = '';
+    if (acctBusy || (!FB && fbLoadPromise)) { cls = 'busy'; txt = 'بيتم الاتصال…'; }
+    else if (signed) { cls = 'on'; txt = 'متصل' + (lastSyncAt ? ' • آخر مزامنة ' + clockHM(lastSyncAt) : ' • لسه بيزامن'); }
+    else if (FB) { cls = ''; txt = 'مش مسجل — البيانات على الجهاز بس'; }
+    else { cls = ''; txt = 'محلي فقط — البيانات على جهازك'; }
+    pill.className = 'acctpill ' + cls;
+    const sp = pill.querySelector('span');
+    if (sp) sp.textContent = txt;
+  }
+
+  const who = $('#acctWho');
+  if (who) who.textContent = signed ? (fbUser.email || fbUser.uid) : '';
+
+  const last = $('#acctLast');
+  if (last) {
+    last.textContent = signed
+      ? (lastSyncAt ? ('آخر مزامنة: ' + clockHM(lastSyncAt) + ' • الرصيد المرفوع: ' + nf(Math.floor(state.coins)) + ' كوين')
+                    : 'لسه مزامنة أولى…')
+      : '';
+  }
+
+  const msg = $('#acctMsg');
+  if (msg) {
+    msg.textContent = acctMsgText;
+    msg.className = 'note' + (acctMsgKind ? ' ' + acctMsgKind : '');
+  }
+  setAcctBusy(acctBusy);
+}
+
+/* ---------- عمليات الحساب ---------- */
+async function doAuth(mode) {
+  if (acctBusy) return;
+  const emailEl = $('#acctEmail'), passEl = $('#acctPass');
+  const email = ((emailEl && emailEl.value) || '').trim();
+  const pass = (passEl && passEl.value) || '';
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    setAcctMsg('اكتب إيميل صح، مثال: name@gmail.com', 'warn');
+    return;
+  }
+  if (mode !== 'reset' && pass.length < 6) {
+    setAcctMsg('كلمة السر لازم 6 حروف أو أرقام على الأقل.', 'warn');
+    return;
+  }
+  acctBusy = true; setAcctBusy(true);
+  try {
+    const F = await ensureFirebase();
+    if (mode === 'in') {
+      setAcctMsg('بيتم تسجيل الدخول…', '');
+      await F.authM.signInWithEmailAndPassword(F.auth, email, pass);
+      if (passEl) passEl.value = '';
+      setAcctMsg('اتسجلت الدخول ✅', 'good');
+    } else if (mode === 'up') {
+      setAcctMsg('بنعمل حساب جديد…', '');
+      await F.authM.createUserWithEmailAndPassword(F.auth, email, pass);
+      if (passEl) passEl.value = '';
+      setAcctMsg('الحساب اتعمل واتسجلت الدخول ✅', 'good');
+    } else {
+      setAcctMsg('بنبعت إيميل استعادة كلمة السر…', '');
+      await F.authM.sendPasswordResetEmail(F.auth, email);
+      setAcctMsg('بعتنا إيميل استعادة كلمة السر على ' + email + ' — بص في الـ Spam كمان.', 'good');
+    }
+  } catch (e) {
+    if (!FB) { /* رسالة التحميل ظاهرة بالفعل */ }
+    else setAcctMsg(fbErr(e), 'bad');
+  } finally {
+    acctBusy = false; setAcctBusy(false); renderAccount();
+  }
+}
+
+async function doSignOut() {
+  if (!FB) return;
+  acctBusy = true; setAcctBusy(true);
+  try {
+    // نرفع أي تغيير لسه قبل الخروج (عشان ما نضيّعش آخر التعديلات)
+    if (syncDirty || syncTimer) {
+      if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+      await pushState(true);
+    }
+    const lost = syncDirty;
+    await FB.authM.signOut(FB.auth);
+    stopSync();
+    setAcctMsg(lost
+      ? 'اتسجلت الخروج، بس آخر التغييرات مش اترفعت. محفوظة على جهازك وهتتزامن أول ما تدخل تاني.'
+      : 'اتسجلت الخروج. بياناتك لسه محفوظة على جهازك.', lost ? 'warn' : 'good');
+  } catch (e) {
+    setAcctMsg(fbErr(e), 'bad');
+  } finally {
+    acctBusy = false; setAcctBusy(false); renderAccount();
+  }
+}
+
+async function doSyncNow() {
+  if (acctBusy) return;
+  try { await ensureFirebase(); } catch (e) { return; }
+  if (!fbUser) { setAcctMsg('سجّل الدخول الأول عشان تزامن.', 'warn'); return; }
+  acctBusy = true; setAcctBusy(true);
+  try {
+    await pullAndMerge();
+    await pushState(true);
+    setAcctMsg('اتزامنت ✅', 'good');
+  } finally {
+    acctBusy = false; setAcctBusy(false); renderAccount();
+  }
+}
+
+function openAccount() {
+  switchTab('account');
+  if (!FB && !fbLoadPromise) {
+    setAcctMsg('بيتم الاتصال بخدمة الحساب…', '');
+    ensureFirebase().then(function () { renderAccount(); }).catch(function () { renderAccount(); });
+  }
+  renderAccount();
+}
+
+function wireAccount() {
+  const ab = $('#accountBtn');
+  if (ab) ab.addEventListener('click', openAccount);
+  const ab2 = $('#accountBtn2');
+  if (ab2) ab2.addEventListener('click', openAccount);
+
+  const si = $('#acctSignIn'); if (si) si.addEventListener('click', function () { doAuth('in'); });
+  const su = $('#acctSignUp'); if (su) su.addEventListener('click', function () { doAuth('up'); });
+  const rs = $('#acctReset');  if (rs) rs.addEventListener('click', function () { doAuth('reset'); });
+  const so = $('#acctSignOut'); if (so) so.addEventListener('click', doSignOut);
+  const sn = $('#acctSyncNow'); if (sn) sn.addEventListener('click', doSyncNow);
+
+  const pe = $('#acctPass');
+  if (pe) pe.addEventListener('keydown', function (e) { if (e.key === 'Enter') doAuth('in'); });
+  const ee = $('#acctEmail');
+  if (ee) ee.addEventListener('keydown', function (e) { if (e.key === 'Enter' && pe) pe.focus(); });
+
+  // لو التطبيق اتخفي أو اتقفل: نرفع أي تغيير لسه
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden' && FB && fbUser && syncDirty) {
+      if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+      pushState(false);
+    }
+  });
+
+  renderAccount();
+}
+
+/* خطاف تشخيص صغير (مش مستخدم في الواجهة) */
+window.__acct = function () {
+  return { loaded: !!FB, uid: fbUser ? fbUser.uid : null, dirty: syncDirty, lastPush: lastPushAt,
+           lastSync: lastSyncAt, fails: pushFail, timer: !!syncTimer, busy: acctBusy,
+           msg: acctMsgText, coins: state.coins };
+};
+</script>
+</body>
+</html>
