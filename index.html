@@ -2876,6 +2876,7 @@ if ('serviceWorker' in navigator) {
   var VFILE = 'version.json';
   var APK_URL = 'studytimer.apk';
   var SEEN = 'studyCoinTimer.seenVersion';
+  var SEENAPK = 'studyCoinTimer.seenApkVersion';
   var DISM = 'studyCoinTimer.dismissedVersion';
   var lastCheck = 0;
   var overlay = null;
@@ -3032,11 +3033,14 @@ if ('serviceWorker' in navigator) {
       return;
     }
 
-    if (seen && APP_VERSION > seen) {
+    var seenApk = Number(lsGet(SEENAPK) || 0);
+    var uaV = apkVerFromUA();
+    var apkUpdated = !!(uaV && seenApk && uaV > seenApk);
+    if ((seen && APP_VERSION > seen) || apkUpdated) {
       build({
         icon: '✅',
         title: 'تم التحديث',
-        subtitle: 'الجديد في النسخة ' + APP_NAME,
+        subtitle: 'الجديد في النسخة ' + (apkUpdated && !pageOld ? (v.apkName || APP_NAME) : APP_NAME),
         notes: notes,
         action: 'تمام',
         hint: '',
@@ -3044,6 +3048,7 @@ if ('serviceWorker' in navigator) {
       });
     }
     lsSet(SEEN, String(APP_VERSION));
+    if (uaV) lsSet(SEENAPK, String(uaV));
   }
 
   function check() {
