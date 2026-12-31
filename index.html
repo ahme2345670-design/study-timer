@@ -2862,5 +2862,196 @@ if ('serviceWorker' in navigator) {
   else hook();
 })();
 </script>
+<script>
+/* ============================================================
+   تنبيه التحديث
+   ------------------------------------------------------------
+   بيقرأ version.json من الموقع (نسخة الصفحة + نسخة الـ APK + كلام
+   الجديد) ويوري رسالة لو فيه حاجة أحدث. مفيش أي تعديل كود مطلوب
+   عشان تنزّل نسخة جديدة: عدّل version.json وخلاص.
+   ============================================================ */
+(function () {
+  var APP_VERSION = 3;          // نسخة الصفحة الحالية
+  var APP_NAME = '1.2';
+  var VFILE = 'version.json';
+  var APK_URL = 'studytimer.apk';
+  var SEEN = 'studyCoinTimer.seenVersion';
+  var DISM = 'studyCoinTimer.dismissedVersion';
+  var lastCheck = 0;
+  var overlay = null;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function apkVerFromUA() {
+    var m = /StudyTimerApp\/(\d+)\.(\d+)/.exec(navigator.userAgent);
+    if (!m) return 0;
+    return parseInt(m[1], 10) * 1000 + parseInt(m[2], 10);
+  }
+  function isApk() {
+    return /StudyTimerApp\//.test(navigator.userAgent) ||
+           document.documentElement.getAttribute('data-apk') === '1';
+  }
+
+  function close() {
+    if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    overlay = null;
+  }
+
+  function build(cfg) {
+    close();
+    overlay = document.createElement('div');
+    overlay.id = 'updOverlay';
+    overlay.setAttribute('dir', 'rtl');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:80;display:flex;align-items:center;' +
+      'justify-content:center;padding:18px;background:rgba(4,7,16,.76)';
+
+    var card = document.createElement('div');
+    card.style.cssText = 'width:100%;max-width:420px;max-height:80vh;overflow:auto;background:var(--card);' +
+      'border:1px solid var(--line2);border-radius:20px;padding:18px;box-shadow:var(--shadow);' +
+      'color:var(--text);font-family:inherit;text-align:right';
+
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;align-items:center;gap:10px';
+    var ic = document.createElement('div');
+    ic.textContent = cfg.icon;
+    ic.style.cssText = 'font-size:26px;line-height:1';
+    var titles = document.createElement('div');
+    var t1 = document.createElement('div');
+    t1.textContent = cfg.title;
+    t1.style.cssText = 'font-size:16px;font-weight:800';
+    var t2 = document.createElement('div');
+    t2.textContent = cfg.subtitle;
+    t2.style.cssText = 'font-size:12px;color:var(--muted);margin-top:2px';
+    titles.appendChild(t1); titles.appendChild(t2);
+    head.appendChild(ic); head.appendChild(titles);
+    card.appendChild(head);
+
+    if (cfg.notes && cfg.notes.length) {
+      var ul = document.createElement('ul');
+      ul.style.cssText = 'margin:14px 0 0;padding-inline-start:18px;font-size:13.5px;line-height:1.9';
+      cfg.notes.forEach(function (n) {
+        var li = document.createElement('li');
+        li.textContent = String(n);
+        li.style.marginBottom = '4px';
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;margin-top:16px;flex-wrap:wrap';
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'btn primary';
+    go.textContent = cfg.action;
+    go.style.flex = '1 1 auto';
+    go.addEventListener('click', function () { close(); cfg.onAction(); });
+    row.appendChild(go);
+    if (cfg.later) {
+      var later = document.createElement('button');
+      later.type = 'button';
+      later.className = 'btn';
+      later.textContent = cfg.later;
+      later.style.flex = '0 0 auto';
+      later.addEventListener('click', function () { close(); cfg.onLater(); });
+      row.appendChild(later);
+    }
+    card.appendChild(row);
+
+    if (cfg.hint) {
+      var hint = document.createElement('div');
+      hint.textContent = cfg.hint;
+      hint.style.cssText = 'font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.7';
+      card.appendChild(hint);
+    }
+
+    overlay.appendChild(card);
+    overlay.addEventListener('click', function (ev) { if (ev.target === overlay) { close(); if (cfg.onLater) cfg.onLater(); } });
+    document.body.appendChild(overlay);
+  }
+
+  function doWebUpdate() {
+    (async function () {
+      try {
+        if (window.caches) {
+          var keys = await caches.keys();
+          await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        }
+      } catch (e) {}
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          var regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+        }
+      } catch (e) {}
+      location.reload();
+    })();
+  }
+
+  function decide(v) {
+    var seen = Number(lsGet(SEEN) || 0);
+    var dismissed = Number(lsGet(DISM) || 0);
+    var pageOld = Number(v.version) > APP_VERSION;
+    var apkOld = isApk() && Number(v.apkVersion || 0) > apkVerFromUA();
+    var url = v.apkUrl || APK_URL;
+    var notes = Array.isArray(v.notes) ? v.notes : [];
+
+    if (pageOld || apkOld) {
+      if (dismissed >= Number(v.version)) return;
+      build({
+        icon: '🎉',
+        title: apkOld && !pageOld ? 'تحديث جديد للتطبيق' : 'تحديث جديد متاح',
+        subtitle: 'النسخة ' + (v.name || v.version),
+        notes: notes,
+        action: apkOld ? 'نزّل التحديث' : 'حدّث الآن',
+        later: 'بعدين',
+        hint: apkOld
+          ? 'هيفتح المتصفح عشان تنزّل ملف الـ APK، وتثبّته فوق النسخة القديمة (بياناتك بتفضل زي ما هي).'
+          : 'الصفحة هتعيد التحميل على النسخة الجديدة، وكل حاجة محفوظة زي ما هي.',
+        onAction: function () {
+          if (apkOld) location.href = url;
+          else doWebUpdate();
+        },
+        onLater: function () { lsSet(DISM, String(v.version)); }
+      });
+      return;
+    }
+
+    if (seen && APP_VERSION > seen) {
+      build({
+        icon: '✅',
+        title: 'تم التحديث',
+        subtitle: 'الجديد في النسخة ' + APP_NAME,
+        notes: notes,
+        action: 'تمام',
+        hint: '',
+        onAction: function () {}
+      });
+    }
+    lsSet(SEEN, String(APP_VERSION));
+  }
+
+  function check() {
+    lastCheck = Date.now();
+    fetch(VFILE + '?_=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) { if (v && v.version) decide(v); })
+      .catch(function () {});
+  }
+
+  function start() {
+    setTimeout(check, 1500);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Date.now() - lastCheck > 1800000) check();
+    });
+  }
+
+  window.__updCheck = check;   // خطاف للاختبار
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
 </body>
 </html>

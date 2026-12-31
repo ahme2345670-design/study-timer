@@ -1,5 +1,5 @@
 /* مؤقت المذاكرة — service worker: قشرة التطبيق تشتغل أوفلاين، والـ auth و Firestore بيفضلوا شبكة مباشرة */
-const CACHE = 'study-timer-v1';
+const CACHE = 'study-timer-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon-180.png'];
 const CDN = 'https://www.gstatic.com/firebasejs/';
 
@@ -27,6 +27,7 @@ self.addEventListener('fetch', function (e) {
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && req.url.indexOf(CDN) !== 0) return; // firebase auth + firestore: never touched
+  if (url.pathname.indexOf('version.json') !== -1) return; // ملف النسخ دايماً من الشبكة عشان التحديث يبان فورًا
   if (req.headers.get('range')) return;                  // let media/range requests through
 
   if (req.mode === 'navigate') {
