@@ -2888,6 +2888,11 @@ if ('serviceWorker' in navigator) {
     if (!m) return 0;
     return parseInt(m[1], 10) * 1000 + parseInt(m[2], 10);
   }
+  function encVer(x) {
+    var m = /(\d+)\.(\d+)/.exec(String(x == null ? '' : x));
+    if (!m) return parseInt(x, 10) || 0;
+    return parseInt(m[1], 10) * 1000 + parseInt(m[2], 10);
+  }
   function isApk() {
     return /StudyTimerApp\//.test(navigator.userAgent) ||
            document.documentElement.getAttribute('data-apk') === '1';
@@ -2959,6 +2964,14 @@ if ('serviceWorker' in navigator) {
     }
     card.appendChild(row);
 
+    if (cfg.showUrl) {
+      var link = document.createElement('div');
+      link.textContent = cfg.showUrl;
+      link.style.cssText = 'margin-top:8px;font-size:11px;direction:ltr;text-align:left;' +
+        'word-break:break-all;color:var(--accent);user-select:all;-webkit-user-select:all';
+      card.appendChild(link);
+    }
+
     if (cfg.hint) {
       var hint = document.createElement('div');
       hint.textContent = cfg.hint;
@@ -2993,7 +3006,7 @@ if ('serviceWorker' in navigator) {
     var seen = Number(lsGet(SEEN) || 0);
     var dismissed = Number(lsGet(DISM) || 0);
     var pageOld = Number(v.version) > APP_VERSION;
-    var apkOld = isApk() && Number(v.apkVersion || 0) > apkVerFromUA();
+    var apkOld = isApk() && encVer(v.apkName || v.apkVersion) > apkVerFromUA();
     var url = v.apkUrl || APK_URL;
     var notes = Array.isArray(v.notes) ? v.notes : [];
 
@@ -3007,8 +3020,9 @@ if ('serviceWorker' in navigator) {
         action: apkOld ? 'نزّل التحديث' : 'حدّث الآن',
         later: 'بعدين',
         hint: apkOld
-          ? 'هيفتح المتصفح عشان تنزّل ملف الـ APK، وتثبّته فوق النسخة القديمة (بياناتك بتفضل زي ما هي).'
+          ? 'هيفتح المتصفح عشان تنزّل ملف الـ APK، وتثبّته فوق النسخة القديمة (بياناتك بتفضل زي ما هي). لو مفتحش، انسخ اللينك ده وافتحه في كروم.'
           : 'الصفحة هتعيد التحميل على النسخة الجديدة، وكل حاجة محفوظة زي ما هي.',
+        showUrl: apkOld ? new URL(url, location.href).href : '',
         onAction: function () {
           if (apkOld) location.href = url;
           else doWebUpdate();
