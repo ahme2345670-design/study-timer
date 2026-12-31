@@ -761,7 +761,7 @@ function defaultState() {
     history: {},         // 'YYYY-MM-DD' -> { f: دقايق مذاكرة, b: دقايق بريك مشتراة }
     settings: {
       theme: 'dark', accent: 'violet', dim: 45, sound: true, tone: 'soft',
-      prep: 10, confirmBreak: true, taxOn: true, bg: null, volume: 70
+      prep: 10, confirmBreak: true, taxOn: true, bg: null, volume: 70, focusDur: 25
     },
     spotify: { link: '', clientId: '' },
     log: []              // سجل مختصر لآخر الأحداث
@@ -988,6 +988,8 @@ function setMode(mode, silent) {
   T.base = 0; T.segStart = 0; T.awardedSec = 0; T.sessionCoins = 0; T.pausedOnce = false;
   if (mode === 'break') {
     T.dur = state.pendingBreak ? state.pendingBreak.min * 60 : 10 * 60;
+  } else {
+    T.dur = (Number(state.settings.focusDur) || 25) * 60;
   }
   $$('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   renderTimer();
@@ -996,7 +998,9 @@ function setMode(mode, silent) {
 
 function setDuration(min) {
   if (T.running) { toast('أوقف الجلسة الأول قبل تغيير المدة', 'warn'); return; }
-  T.dur = clamp(Math.round(min), 1, 180) * 60;
+  const _mins = clamp(Math.round(min), 1, 180);
+  state.settings.focusDur = _mins;
+  T.dur = _mins * 60;
   T.base = 0; T.awardedSec = 0; T.sessionCoins = 0;
   $$('.durrow .pill').forEach(p => p.setAttribute('aria-pressed', String(Number(p.dataset.min) === Math.round(min))));
   renderTimer();
@@ -1105,6 +1109,7 @@ function completeBreak() {
   toast('⏰ البريك خلص — يلا نرجع للمذاكرة 🎯', 'good');
   pushLog('breakdone', 'بريك خلص');
   T.mode = 'focus';
+  T.dur = (Number(state.settings.focusDur) || 25) * 60;
   $$('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'focus')));
   T.base = 0; T.awardedSec = 0; T.sessionCoins = 0;
   renderAll(); save(true);
@@ -2162,7 +2167,7 @@ function init() {
   $('#taxToggle').checked = !!state.settings.taxOn;
 
   // المدة الافتراضية 25 دقيقة
-  T.dur = 25 * 60;
+  T.dur = (Number(state.settings.focusDur) || 25) * 60;
 
   wire();
   wireAccount();  // بيربط أزرار الحساب بس — فايربيز مش بيتحمّل غير لما تفتح الشاشة
