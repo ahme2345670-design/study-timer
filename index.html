@@ -243,6 +243,16 @@ input[type="email"],input[type="password"]{background:var(--card2);border:1px so
   .brand h1{font-size:14.5px}
 }
 </style>
+<meta name="theme-color" content="#080c18" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5fb" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مؤقت المذاكرة">
+<meta name="application-name" content="مؤقت المذاكرة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 </head>
 <body>
 <!-- طبقات الخلفية والتعتيم -->
@@ -2638,6 +2648,14 @@ window.__acct = function () {
            lastSync: lastSyncAt, fails: pushFail, timer: !!syncTimer, busy: acctBusy,
            msg: acctMsgText, coins: state.coins };
 };
+</script>
+<script>
+/* تسجيل الـ service worker: التطبيق يفتح أوفلاين بعد أول زيارة */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
