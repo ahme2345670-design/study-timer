@@ -2657,5 +2657,205 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script>
+/* ============================================================
+   وضع المطور (مخفي) — ٧ ضغطات ورا بعض على عداد الكوينز
+   ------------------------------------------------------------
+   - مقفول افتراضيًا ومش بيبان لأي مستخدم عادي.
+   - الحالة بتتخزن في مفتاح منفصل عن state، فمبتترفعش على Firestore.
+   - وهو شغال: المزامنة السحابية متقفلة خالص، ورصيدك الحقيقي محفوظ
+     في نسخة، وبيترجع بالظبط لما تقفل الوضع.
+   ============================================================ */
+(function () {
+  var FLAG = 'studyCoinTimer.devFlag';
+  var SNAP = 'studyCoinTimer.devSnapshot';
+  var TAPS = 7;
+  var WINDOW_MS = 3000;
+  var on = false;
+  var taps = [];
+  var bar = null;
+
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function unstore(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* أي مزامنة سحابية بتتقفل طول ما وضع المطور شغال */
+  ['cloudTouch', 'pushState', 'pullAndMerge'].forEach(function (name) {
+    var orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function () {
+      if (on) return undefined;
+      return orig.apply(this, arguments);
+    };
+  });
+
+  /* ---------- نسخة من الرصيد الحقيقي قبل أي لعب ---------- */
+  function snapshot() {
+    try { store(SNAP, JSON.stringify({ at: Date.now(), state: state })); } catch (e) {}
+  }
+
+  function restore() {
+    var raw = read(SNAP);
+    if (!raw) return false;
+    try {
+      var snap = JSON.parse(raw);
+      if (!snap || !snap.state) return false;
+      var keepSettings = JSON.parse(JSON.stringify(state.settings || {}));
+      state = deepMerge(defaultState(), snap.state);
+      state.settings = deepMerge(defaultState().settings, keepSettings);
+      if (state.unlocked.themes.indexOf(state.settings.accent) < 0) state.settings.accent = 'violet';
+      if (state.unlocked.tones.indexOf(state.settings.tone) < 0) state.settings.tone = 'soft';
+      if (state.settings.bg && state.settings.bg !== 'custom' && state.unlocked.bgs.indexOf(state.settings.bg) < 0) state.settings.bg = null;
+      if (state.settings.bg === 'custom' && !state.unlocked.customBg) state.settings.bg = null;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- فتح كل حاجة ---------- */
+  function unlockAll() {
+    state.coins = 999999;
+    state.gems = 999;
+    state.vault = 60;
+    state.earnedTotal = Math.max(Number(state.earnedTotal) || 0, 5000);
+    state.unlocked.themes = THEMES.map(function (t) { return t.id; });
+    state.unlocked.tones = TONES.map(function (t) { return t.id; });
+    state.unlocked.bgs = BGS.map(function (b) { return b.id; });
+    state.unlocked.music = 'album';
+    state.unlocked.customBg = true;
+    state.unlocked.spotify = true;
+    CERTS.forEach(function (c) { if (state.unlocked.certs.indexOf(c.id) < 0) state.unlocked.certs.push(c.id); });
+    applyTheme(); applyBg(); applyDim();
+    renderAll(); renderHeader();
+  }
+
+  /* ---------- أدوات المؤقت ---------- */
+  function ensureRunning() {
+    if (T.mode === 'break' && !state.pendingBreak) {
+      state.pendingBreak = { id: 'dev-break', min: 5, name: 'بريك مطور', em: '☕', at: Date.now() };
+      save();
+    }
+    if (!T.running || T.paused) { T.paused = false; startTimer(); }
+    return !!(T.running && !T.paused);
+  }
+
+  function fastForward(sec) {
+    if (!ensureRunning()) return;
+    T.base = elapsed() + sec;
+    T.segStart = Date.now();
+    tick();
+    renderTimer();
+    toast('⏩ قدّمت ' + Math.round(sec / 60) + ' دقيقة', 'good');
+  }
+
+  function finishNow() {
+    if (!ensureRunning()) return;
+    T.base = T.dur + 1;
+    T.segStart = Date.now();
+    tick();
+    renderTimer();
+  }
+
+  /* ---------- شريط المطور ---------- */
+  function mkBtn(label, fn) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.style.cssText = 'background:var(--card2);border:1px solid var(--line2);color:var(--text);' +
+      'font-family:inherit;font-size:11.5px;font-weight:700;padding:9px 6px;border-radius:11px;cursor:pointer';
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); fn(); });
+    return b;
+  }
+
+  function buildBar() {
+    removeBar();
+    bar = document.createElement('div');
+    bar.id = 'devbar';
+    bar.setAttribute('dir', 'rtl');
+    bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(62px + env(safe-area-inset-bottom));' +
+      'z-index:66;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:9px;' +
+      'background:color-mix(in srgb, var(--card) 97%, transparent);border:1px solid var(--accent);' +
+      'border-radius:16px;box-shadow:var(--shadow)';
+    var head = document.createElement('div');
+    head.textContent = '🔧 وضع المطور — مش بيتمزامن مع حسابك';
+    head.style.cssText = 'grid-column:1/-1;font-size:11px;font-weight:800;color:var(--accent);text-align:center;padding-bottom:2px';
+    bar.appendChild(head);
+    bar.appendChild(mkBtn('🪙 رصيد كامل', function () {
+      state.coins = 999999; state.gems = 999; state.vault = 60;
+      state.earnedTotal = Math.max(Number(state.earnedTotal) || 0, 5000);
+      renderAll(); renderHeader(); save(); toast('رصيد المطور اتظبط', 'good');
+    }));
+    bar.appendChild(mkBtn('☕ بريك جاهز', function () {
+      state.pendingBreak = { id: 'dev-break', min: 5, name: 'بريك مطور', em: '☕', at: Date.now() };
+      setMode('break', true); save(); toast('بريك ٥ دقايق جاهز — دوس تشغيل', 'good');
+    }));
+    bar.appendChild(mkBtn('⏩ +٥ دقايق', function () { fastForward(300); }));
+    bar.appendChild(mkBtn('⏭ خلّص الجلسة', function () { finishNow(); }));
+    bar.appendChild(mkBtn('🔒 اقفل المطور', function () { disable(); }));
+    document.body.appendChild(bar);
+  }
+
+  function removeBar() {
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    var old = document.getElementById('devbar');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    bar = null;
+  }
+
+  /* ---------- تشغيل / إيقاف ---------- */
+  function enable() {
+    if (on) return;
+    snapshot();
+    on = true;
+    store(FLAG, '1');
+    unlockAll();
+    save();
+    buildBar();
+    try { playAlert('done'); } catch (e) {}
+    try { flash(); } catch (e) {}
+    toast('🔧 وضع المطور اتفعّل — كل حاجة مفتوحة، والمزامنة السحابية واقفة', 'good');
+  }
+
+  function disable() {
+    if (!on) return;
+    on = false;
+    unstore(FLAG);
+    var ok = restore();
+    unstore(SNAP);
+    removeBar();
+    applyTheme(); applyBg(); applyDim();
+    renderAll(); save(true);
+    toast(ok ? '🔒 وضع المطور اتقفل ورصيدك الحقيقي رجع زي ما كان' : '🔒 وضع المطور اتقفل', 'good');
+  }
+
+  /* ---------- الإيماءة: ٧ ضغطات على عداد الكوينز ---------- */
+  function coinTap() {
+    var now = Date.now();
+    taps = taps.filter(function (t) { return now - t < WINDOW_MS; });
+    taps.push(now);
+    if (taps.length < TAPS) {
+      if (taps.length >= 4) toast('باقي ' + (TAPS - taps.length) + ' ضغطات…', 'warn');
+      return;
+    }
+    taps = [];
+    if (on) disable(); else enable();
+  }
+
+  function hook() {
+    var chip = document.querySelector('.chip.coin');
+    if (chip) {
+      chip.style.cursor = 'pointer';
+      chip.addEventListener('click', function (ev) { ev.preventDefault(); coinTap(); });
+    }
+    if (read(FLAG) === '1') {
+      on = true;
+      unlockAll();
+      buildBar();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  else hook();
+})();
+</script>
 </body>
 </html>
